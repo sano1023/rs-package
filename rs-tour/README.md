@@ -15,7 +15,7 @@ npmjs.com の公開パッケージです。ログインやトークンは不要�
 <summary>npm レジストリを使わない場合（GitHub tarball 直指定）</summary>
 
 ```bash
-npm install https://github.com/sano1023/rs-package/raw/main/tarballs/rs-tour-0.1.0.tgz
+npm install https://github.com/sano1023/rs-package/raw/main/tarballs/rs-tour-0.1.1.tgz
 ```
 </details>
 
@@ -32,7 +32,7 @@ createRSTour({ /* オプション */ });
 ### `<script>` タグ（CDN・ビルド環境不要）
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@sano1023/rs-tour@0.1.0/dist/rs-tour.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@sano1023/rs-tour@0.1.1/dist/rs-tour.min.js"></script>
 <script>
   // 公開APIはグローバル RSTour に載る
   RSTour.createRSTour({ /* オプション */ });
@@ -74,7 +74,7 @@ export default function App() {
 - **依存ゼロ**: 外部ライブラリ・CSSファイル不要（スタイルはすべてインライン）
 - **フレームワーク非依存**: 素のJS / Vue / React / jQuery、どこでも動く
 - **軽量**: 1ファイル・約350行のESモジュール
-- **ライセンス**: MIT（Intro.jsのようなAGPL制約なし）
+- **ライセンス**: 無償（商用可）。改変・再配布不可。詳細は [LICENSE.txt](./LICENSE.txt) を参照してください。
 
 ## デモ
 

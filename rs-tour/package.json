@@ -1,6 +1,6 @@
 {
     "name": "@sano1023/rs-tour",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "依存ゼロ・フレームワーク非依存のスポットライト型ガイドツアーライブラリ",
     "type": "module",
     "main": "./dist/rs-tour.esm.min.js",
