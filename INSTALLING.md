@@ -6,13 +6,13 @@
 
 全32ライブラリを **npmjs.com** (`https://registry.npmjs.org/`) の公開パッケージ **`@sano1023/rs-*`** として配布します。利用者のログイン・トークンは不要です。
 
-## npmjs.com の登録状況（2026-11-01）
+## npmjs.com の登録状況（2026-11-28）
 
-**26件は登録・認証なしインストール検証済みです。** `rs-slider@0.1.1` と `rs-image@0.9.0` も利用できます。
+**27件を npmjs.com で公開しています。** `@sano1023/rs-tour@0.1.1` を追加し、ログインなしでのインストールと GitHub 配布物との SHA-512 の一致を確認しました。`rs-slider@0.1.1` と `rs-image@0.9.0` も利用できます。
 
-以下の6件は前回の公開時のレート制限（429）により初回登録待ちで、今回も未登録（404）を確認しています。現時点では npmjs.com からインストールできません。
+以下の5件は初回登録待ちです。2026-11-28 に npmjs.com で未登録（404）を確認しました。
 
-`rs-sign` / `rs-splitter` / `rs-text-animation` / `rs-tour` / `rs-tree` / `rs-upload`
+`rs-sign` / `rs-splitter` / `rs-text-animation` / `rs-tree` / `rs-upload`
 
 登録待ちの間も GitHub Pages のデモ・既存の GitHub 配布物は利用できます。登録が完了したらこの記録を更新します。
 
@@ -95,7 +95,7 @@ npm install @sano1023/rs-image@0.9.0
 | [rs-slider](./rs-slider/README.md) | `npm install @sano1023/rs-slider` |
 | [rs-splitter](./rs-splitter/README.md)（初回登録待ち） | `npm install @sano1023/rs-splitter` |
 | [rs-text-animation](./rs-text-animation/README.md)（初回登録待ち） | `npm install @sano1023/rs-text-animation` |
-| [rs-tour](./rs-tour/README.md)（初回登録待ち） | `npm install @sano1023/rs-tour` |
+| [rs-tour](./rs-tour/README.md) | `npm install @sano1023/rs-tour` |
 | [rs-tree](./rs-tree/README.md)（初回登録待ち） | `npm install @sano1023/rs-tree` |
 | [rs-upload](./rs-upload/README.md)（初回登録待ち） | `npm install @sano1023/rs-upload` |
 
