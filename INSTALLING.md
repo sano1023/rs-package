@@ -3,7 +3,7 @@
 <!-- rs-editor-release:start -->
 **rs-editor 0.11.1** では写真の上辺・下辺にある「↵」で空行を追加できます。画像の行の配置や代替テキストも編集できます。[見本画像で試す](./rs-editor/demo/index.html#image-lines) ／ [使い方](./rs-editor/README.md)
 
-2026-12-02 時点で npmjs.com の公開版は `@sano1023/rs-editor@0.10.1` です。0.11.1 の npm 登録は公開者の認証待ちです。
+npmjs.com から `npm install @sano1023/rs-editor@0.11.1` でインストールできます。
 <!-- rs-editor-release:end -->
 
 全32ライブラリを **npmjs.com** (`https://registry.npmjs.org/`) の公開パッケージ **`@sano1023/rs-*`** として配布します。利用者のログイン・トークンは不要です。
