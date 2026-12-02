@@ -417,27 +417,89 @@
     font-weight: 700;
 }
 
-/* 画像リサイズ */
+/* 写真を選択したときの枠・改行ボタン・操作バー */
+
+.rse:has(> .rse-img-box:not([hidden])) > .rse-content img::selection {
+    background: transparent;
+}
 
 .rse-img-box {
     position: absolute;
     z-index: 12;
     pointer-events: none;
-    outline: 2px solid var(--rse-accent);
-    outline-offset: -1px;
+    box-sizing: border-box;
+    border: 2px solid var(--rse-accent);
+}
+
+.rse-img-line {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    background: var(--rse-accent);
+    color: #fff;
+    box-shadow: 0 1px 4px #0f172a40;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+}
+.rse-img-line[hidden] { display: none; }
+.rse-img-before { left: clamp(30px, 6.5%, 50px); top: -1px; transform: translate(-50%, -50%); }
+.rse-img-after { right: clamp(30px, 6.5%, 50px); bottom: -1px; transform: translate(50%, 50%); }
+.rse-img-line:focus-visible { outline: 2px solid var(--rse-accent); outline-offset: 2px; }
+.rse-img-tools {
+    z-index: 24;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid var(--rse-border);
+    border-radius: 6px;
+    background: var(--rse-bg);
+    box-shadow: 0 2px 8px #0f172a30;
+    pointer-events: auto;
+}
+.rse-img-tools .rse-btn[aria-pressed="true"] { background: var(--rse-btn-active-bg); color: var(--rse-accent); }
+.rse-img-tools .rse-btn:last-child { font: 700 11px/1 var(--rse-font); }
+.rse-img-tip {
+    z-index: 25;
+    padding: 5px 9px;
+    border: 0;
+    border-radius: 4px;
+    background: #1e293b;
+    color: #fff;
+    font: 13px/1.4 var(--rse-font);
+    pointer-events: none;
+}
+@media (pointer: coarse) {
+    .rse-img-line { width: 40px; height: 40px; }
+    .rse-img-before { left: clamp(36px, 6.5%, 50px); }
+    .rse-img-after { right: clamp(36px, 6.5%, 50px); }
+    .rse-img-tools .rse-btn { min-width: 40px; height: 40px; }
 }
 
 .rse-img-handle {
     position: absolute;
-    right: -6px;
-    bottom: -6px;
-    width: 12px;
-    height: 12px;
-    background: var(--rse-accent);
-    border: 2px solid var(--rse-bg);
-    border-radius: 3px;
+    right: -12px;
+    bottom: -12px;
+    width: 24px;
+    height: 24px;
     cursor: nwse-resize;
     pointer-events: auto;
+    touch-action: none;
+}
+.rse-img-handle::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    background: var(--rse-accent);
+    border: 1px solid var(--rse-bg);
+    border-radius: 2px;
 }
 
 /* ---------------------------------------------------------------- v0.3 */
@@ -989,7 +1051,6 @@
 }
 
 /* タッチ制御はリサイズハンドルに限定し、本文のスクロール・選択を維持する。 */
-.rse-img-handle { touch-action: none; width: 24px; height: 24px; right: -12px; bottom: -12px; }
 .rse-dialog-overlay { z-index: 100; }
 .rse-dialog-actions { position: sticky; bottom: 0; background: var(--rse-bg); padding: 8px 0; flex-wrap: wrap; }
 

@@ -15,7 +15,7 @@ npmjs.com の公開パッケージです。ログインやトークンは不要�
 <summary>npm レジストリを使わない場合（GitHub tarball 直指定）</summary>
 
 ```bash
-npm install https://github.com/sano1023/rs-package/raw/main/tarballs/rs-editor-0.10.1.tgz
+npm install https://github.com/sano1023/rs-package/raw/main/tarballs/rs-editor-0.11.1.tgz
 ```
 </details>
 
@@ -33,8 +33,8 @@ createRSEditor(document.querySelector('#app'), { /* オプション */ });
 ### `<script>` タグ（CDN・ビルド環境不要）
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sano1023/rs-editor@0.10.1/dist/rs-editor.css">
-<script src="https://cdn.jsdelivr.net/npm/@sano1023/rs-editor@0.10.1/dist/rs-editor.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sano1023/rs-editor@0.11.1/dist/rs-editor.css">
+<script src="https://cdn.jsdelivr.net/npm/@sano1023/rs-editor@0.11.1/dist/rs-editor.min.js"></script>
 <script>
   // 公開APIはグローバル RSEditor に載る
   RSEditor.createRSEditor(document.querySelector('#app'), { /* オプション */ });
@@ -71,7 +71,7 @@ export default function App() {
 
 # rs-editor
 
-プラグインアーキテクチャを持つ、依存ゼロのWYSIWYGエディタライブラリです（現在 v0.10.1）。
+プラグインアーキテクチャを持つ、依存ゼロのWYSIWYGエディタライブラリです（現在 v0.11.1）。
 
 - **依存ゼロ**: ランタイム依存なし。ビルド済みの ESモジュールをパッケージから import できる
 - **プラグインアーキテクチャ**: 太字などの組み込み機能もすべて同じプラグインAPIで実装（利用者が数行で機能を追加できる）
@@ -171,7 +171,8 @@ editor.destroy();              // 元の textarea / div に戻す
 - `forecolor` / `backcolor` はパレットのドロップダウン（「色を解除」つき）
 - `table` はドロップダウンで挿入・行/列の追加削除・表の削除。セル内は `Tab / Shift+Tab` で移動し、最終セルの `Tab` は行を追加
 - `indent` / `outdent` はリスト内ではネスト操作、段落・見出しではインデント（最大8段）
-- 画像はクリックで選択し、右下ハンドルのドラッグでリサイズ（width属性・縦横比維持）
+- 画像をクリックまたはタップすると、上辺の左寄りと下辺の右寄りに「↵」が出ます。押した側に空行ができ、そのまま文字を入力できます。ボタンの説明はマウスを重ねるか、キーボードでフォーカスすると表示されます。
+- 写真の上の操作バーでは、画像を含む行の左・中央・右揃えと、代替テキスト（ALT）の編集ができます。右下の四角をドラッグすると縦横比を保ってリサイズできます。画像の上下への改行は通常UI・シンプルUIの両方で使えます。[サンプル画像で試す](./demo/index.html#image-lines)
 - 定義の中に `...` を書くと、それより後ろのボタンは「…」メニューにまとまる（v0.10。例: `'undo redo | bold italic ... table media code'`）
 - `heading` はレベルを選ばない見出しボタン（段落 ⇔ h2）。`photo` はダイアログを挟まず端末の写真・画像ファイルを選んでアップロードする（`imageUploadHandler` が必要）。どちらもシンプルUIの既定ボタン
 
@@ -483,6 +484,12 @@ createRSEditor('#content', {
 
 [ボックス・カードの見本を含むデモ](./demo/index.html)
 
+### v0.11.0 で変わったこと
+
+**通常UIへの影響あり。** 写真を選ぶと、通常UI・シンプルUIともに上下の改行ボタンと画像の操作バーが表示されます。キーボードでも、写真の直前から Shift＋→ で選択し、Tab で「上に改行」「下に改行」へ移動して Enter で実行できます。
+
+写真が段落の先頭・末尾にあるときは、押した側に空の段落を追加します。文章と写真が同じ行にあるときや、表・リストの中では、その場所に改行を入れます。どちらも1回の「元に戻す」で取り消せます。[見本画像で上下への改行を試す](./demo/index.html#image-lines)
+
 ### v0.10.1: リンクカードの設定画面の修正
 
 0.10.0 の不具合を1件直しました。設定・API・保存形式の変更はありません（0.10.0 からはそのまま更新できます）。
@@ -755,7 +762,7 @@ ref からは `setUI(name)` も呼べます。
 npm install @sano1023/rs-editor@0.9.3
 ```
 
-（最新は 0.10.1 です。以下の 0.9.3 の機能はそのまま含まれます。）既存のHTML・JSONを引き続き読み込めます。新しい操作を有効にするフラグは不要です。目次・ボックス・脚注・リンクカード・検索置換は、それぞれのプラグインを登録して利用してください。
+既存のHTML・JSONを引き続き読み込めます。新しい操作を有効にするフラグは不要です。目次・ボックス・脚注・リンクカード・検索置換は、それぞれのプラグインを登録して利用してください。
 
 #### 選択位置を保存して外部UIから操作する
 

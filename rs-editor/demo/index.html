@@ -86,8 +86,8 @@
 </head>
 <body>
 <div class="page">
-    <h1>rs-editor <small>v0.10.1 デモ — 依存ゼロ・プラグイン式WYSIWYGエディタ</small></h1>
-    <p class="review-note">v0.10.0：スマホ向けのシンプルUIを追加し、設定画面（モーダル）の幅を広げました。下の「v0.10 の変更を確認する」で切り替えられます → <a href="./simple.html">シンプルUI専用のデモ</a></p>
+    <h1>rs-editor <small>v0.11.1 デモ — 依存ゼロ・プラグイン式WYSIWYGエディタ</small></h1>
+    <p class="review-note">写真を選ぶと上下に改行ボタンが出ます。<a href="#image-lines">見本画像で試す</a> ／ <a href="./simple.html">シンプルUI専用のデモ</a></p>
     <div class="demo-tabs" role="tablist" aria-label="確認するデモ">
         <button id="tab-all" role="tab" aria-controls="demo-all" aria-selected="true">目次・ボックス・全機能</button>
         <button id="tab-v07" role="tab" aria-controls="demo-v07" aria-selected="false" tabindex="-1">v0.7：外部操作・タッチ</button>
@@ -110,7 +110,7 @@
     </details>
 
     <section class="whats-new" aria-label="今回の変更を確認する">
-        <h2>v0.10 の変更を確認する</h2>
+        <h2>編集機能を試す</h2>
         <div class="ui-switch" role="group" aria-label="UIの切替">
             <span>UI:</span>
             <button type="button" data-ui="standard" aria-pressed="true">通常</button>
@@ -123,6 +123,7 @@
         </div>
         <div id="ui-status" role="status"></div>
         <ul>
+            <li><a href="#image-lines">写真の上下に改行する</a>　通常・シンプルの両方で試せます。</li>
             <li><strong>シンプルUI</strong>: ツールバーが消えます。「通常」に戻しても本文・undo 履歴はそのままです（<code>editor.setUI('simple' | 'standard')</code>）。</li>
             <li><strong>空の行をクリック</strong>: 行の横に「写真」「区切り線」と<strong>「＋」</strong>が出ます。「＋」のメニューから、見出し・リスト・表・ボックス・リンクカード・目次など、通常UIと同じものを挿入できます（設定が必要なものは設定画面が開きます）。</li>
             <li><strong>文字を選択</strong>: 太字・文字色・見出しなどの装飾バーが出ます。幅に入らないボタンは自動で<strong>「…」</strong>メニューにまとまります（スマホ幅で確認できます）。</li>
@@ -133,8 +134,10 @@
         </ul>
     </section>
 
+    <p class="review-note" id="image-lines"><strong>写真の上下に改行する</strong>　本文の見本画像をクリックまたはタップしてください。上辺の左寄り、または下辺の右寄りにある「↵」を押すと、選んだ側に文字を入力できます。ボタンにマウスを重ねると説明が出ます。</p>
     <textarea id="content">
 &lt;h1&gt;rs-editor へようこそ&lt;/h1&gt;
+&lt;p style="text-align:center"&gt;&lt;img src="./article-sample.svg" width="260" alt="改行を試す見本画像"&gt;&lt;/p&gt;
 &lt;p&gt;自動目次とボックスを試せるサンプルです。目次の項目は、下の大見出し・小見出しから自動生成されます。&lt;/p&gt;
 &lt;nav data-rse-toc="1"&gt;&lt;/nav&gt;
 &lt;h2&gt;アイコン付きボックス（大）&lt;/h2&gt;
