@@ -11,28 +11,40 @@ export function expandTemplate(name: any, data: any): {
     layout: any;
     layoutOptions: any;
 };
-/** 組織図の人物カード（氏名＋役職） */
+/**
+ * 組織図の人物カード（顔写真＋氏名＋役職）。カード（card）と同じ項目・同じデザイン指定が使える:
+ *   image（写真URL）/ name / title / accent（部署色）/ variant（デザイン）/ tone / badge / tags / status
+ */
 export const orgPerson: {
     defaults: any;
     anchors: string[];
     shape: string;
     labelPosition: string;
 };
-/** ER図のテーブル（見出し＋カラム行） */
+export namespace ER_TABLE {
+    let head: number;
+    let row: number;
+    let pad: number;
+}
+/** ER図のテーブル（見出し＋カラム行。pk / fk は小さなバッジで示す） */
 export const erTable: {
     defaults: any;
     anchors: string[];
     shape: string;
     labelPosition: string;
 };
-/** ネットワーク機器（種別アイコン＋ラベル） */
+/** ネットワーク機器（種別アイコン＋ラベルのタイル。kind: cloud / router / switch / pc / server / db / wifi / mobile） */
 export const netDevice: {
     defaults: any;
     anchors: string[];
     shape: string;
     labelPosition: string;
 };
-/** 座席（机＋氏名） */
+export namespace SEAT_SIZE {
+    let width: number;
+    let height: number;
+}
+/** 座席（アバター＋氏名。空席は破線の枠） */
 export const seat: {
     defaults: any;
     anchors: string[];
@@ -153,6 +165,11 @@ export namespace templates {
     }
 }
 export const TEMPLATE_NAMES: string[];
+/**
+ * 組織図。data: { people: [{ id, name, title, parent, image?, accent?, url?, detail?, … }], variant?, tone? }
+ *   - 人物のプロパティはそのままノードへ引き継ぐ（image / url / detail / tags / badge など）
+ *   - variant / tone を data に書くと全員のカードデザインをまとめて指定できる（個別指定が優先）
+ */
 declare function orgchartBuild(data: any): {
     nodes: any;
     links: any;

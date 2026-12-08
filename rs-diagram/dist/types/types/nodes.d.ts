@@ -54,7 +54,7 @@ export const group: {
     shape: string;
     labelPosition: string;
 };
-/** 標準ノードタイプ一式 */
+/** 標準ノードタイプ一式（card = 画像・顔写真つきのカード。実装は card.js） */
 export const builtinNodeTypes: {
     defaults: any;
     anchors: string[];

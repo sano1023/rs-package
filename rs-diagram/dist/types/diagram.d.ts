@@ -17,12 +17,15 @@ export class Diagram {
     options: any;
     readOnly: boolean;
     wrapper: any;
+    _themePreset: string;
+    _themeInline: any[];
     renderer: SVGRenderer;
     defs: any;
     viewport: any;
     gridLayer: any;
     laneLayer: any;
     linksLayer: any;
+    linkLabelsLayer: any;
     nodesLayer: any;
     overlayLayer: any;
     model: {
@@ -63,6 +66,9 @@ export class Diagram {
     _themeToken: number;
     _themeSig: string;
     _lastOps: any[];
+    _gridSig: string;
+    _gridRect: any;
+    detail: DetailController | null;
     menu: ContextMenu | null;
     _unbind: () => void;
     palette: {
@@ -72,6 +78,18 @@ export class Diagram {
         el: any;
         destroy(): void;
     } | null;
+    controls: {
+        el: any;
+        destroy: () => any;
+    } | null;
+    /**
+     * 表示コントロール（拡大・縮小・全体表示のボタン）を図の隅に出す。options.controls: true | { position }
+     * position: 'bottom-right'（既定）| 'bottom-left' | 'top-right' | 'top-left'
+     */
+    _setupControls(option: any): {
+        el: any;
+        destroy: () => any;
+    };
     on(event: any, cb: any): this;
     off(event: any, cb: any): this;
     emit(event: any, payload: any): void;
@@ -84,6 +102,12 @@ export class Diagram {
     /** ノードの正規化。未知のプロパティは保持する（toJSONでそのまま返す）。
      *  seen（Set）を渡すと重複/採番チェックをそれで行う（一括ロード用・O(1)） */
     normalizeNode(raw: any, seen?: null): any;
+    /**
+     * タイプ別の既定プロパティ（options.nodeDefaults）を重ねた「描画用ノード」を返す。
+     * model のデータは書き換えない（toJSON には出ない）。指定が無ければノードそのものを返す。
+     *   nodeDefaults: { card: { variant: 'vertical', tone: 'tinted' }, '*': { style: { … } } }
+     */
+    _withDefaults(node: any): any;
     /** リンクの正規化。router/arrow の既定値は描画時に解決する（データを汚さない） */
     normalizeLink(raw: any, seen?: null): any;
     /** スイムレーンの正規化 */
@@ -200,28 +224,49 @@ export class Diagram {
     getDrawMode(): any;
     /** 指定ノードを画面中央に置く（家系図の「本人フォーカス」等。scale 省略時は現在の倍率を維持） */
     centerOnNode(id: any, { scale }?: {}): this;
+    /**
+     * 表示倍率を factor 倍にする（1.25 で拡大・0.8 で縮小）。
+     * 中心は表示領域の中央。point（図の左上からの px 座標 { x, y }）を渡すとその位置を中心にする。
+     */
+    zoomBy(factor: any, point: any): this;
     /** 内容全体が収まるようにパン/ズームする */
     zoomToFit({ padding, maxScale }?: {
         padding?: number | undefined;
         maxScale?: number | undefined;
     }): void;
-    resolveTheme(): {
-        bg: string;
-        grid: string;
-        gridStrong: string;
-        nodeFill: string;
-        nodeStroke: string;
-        text: string;
-        link: string;
-        selection: string;
-        guide: string;
-        anchor: string;
-        handle: string;
-        fontFamily: string;
-        fontSize: number;
-        nodeStrokeWidth: number;
-        linkWidth: number;
-    };
+    /** テーマを解決する（既定値 → プリセット → CSS変数 --rsd-* の順に重ねる） */
+    resolveTheme(): any;
+    /** options.theme をラッパーのクラス（rsd-theme-*）とインラインの CSS 変数へ反映する */
+    _applyThemeOption(option: any): void;
+    /**
+     * テーマを切り替える。
+     *   setTheme('dark') / setTheme('light') / setTheme('classic')
+     *   setTheme({ preset: 'dark', accent: '#f59e0b', nodeRadius: 14 })   // プリセット＋上書き
+     * 名前は CSS クラス rsd-theme-<名前> になる（独自テーマを CSS で定義して名前で切り替えてもよい）。
+     */
+    setTheme(theme: any): this;
+    /** ラッパーに付いているテーマクラス（body 直下に出すメニュー等へ同じテーマを適用する用） */
+    _themeClasses(): any[];
+    /** 現在のテーマ（解決済みの値）を返す */
+    getTheme(): any;
+    /**
+     * ノードの詳細（モーダル / ドロワー）を開く。options.detail が未指定でも呼べる（既定設定で開く）。
+     * @returns {boolean} 開けたら true（対象外のノードは false）
+     */
+    openDetail(id: any): boolean;
+    closeDetail(): boolean;
+    /** 詳細パネルの設定を差し替える（false で無効化）。開いていれば閉じる */
+    setDetail(options: any): this;
+    /** このノードはクリック（またはダブルクリック）で詳細パネルが開くか */
+    _opensDetail(node: any): boolean;
+    /**
+     * タイプ別の既定プロパティを差し替える（アイテムのデザインを一括で切り替える）。
+     *   setNodeDefaults({ card: { variant: 'vertical', tone: 'tinted' } })
+     * resize: true で、既定サイズのまま（利用者がリサイズしていない）ノードを新しい既定サイズへ合わせる。
+     */
+    setNodeDefaults(defaults: any, { resize }?: {
+        resize?: boolean | undefined;
+    }): this;
     /** ノードの最終スタイル（node.style > タイプ既定 > テーマ） */
     resolveNodeStyle(node: any, def: any): {
         fill: any;
@@ -235,23 +280,7 @@ export class Diagram {
     /** rAFで再描画をまとめる（ドラッグ中のプレビュー用） */
     requestRender(): void;
     render(): void;
-    theme: {
-        bg: string;
-        grid: string;
-        gridStrong: string;
-        nodeFill: string;
-        nodeStroke: string;
-        text: string;
-        link: string;
-        selection: string;
-        guide: string;
-        anchor: string;
-        handle: string;
-        fontFamily: string;
-        fontSize: number;
-        nodeStrokeWidth: number;
-        linkWidth: number;
-    } | undefined;
+    theme: any;
     /** 現フレームの可視範囲（model座標）。仮想化なしなら null */
     _computeViewRect(): {
         x: number;
@@ -278,9 +307,14 @@ export class Diagram {
     };
     /** スイムレーン帯を描く（グリッドの上・リンクの下） */
     renderLanes(): void;
+    /**
+     * 背景グリッドを描く。種類は options.grid.type > テーマ（--rsd-grid-type）の順で決まる。
+     *   'dots'（既定・ドット）/ 'lines'（方眼）/ 'none'
+     * pattern は条件が変わったときだけ作り直し、パン中は覆う矩形の位置だけを更新する。
+     */
     renderGrid(): void;
-    /** 矢印マーカーをdefsに用意してIDを返す（種類×色ごとにキャッシュ） */
-    ensureMarker(type: any, color: any, reverse?: boolean): any;
+    /** 矢印マーカーをdefsに用意してIDを返す（種類×色×大きさごとにキャッシュ）。width は線の太さ */
+    ensureMarker(type: any, color: any, reverse?: boolean, width?: number): any;
     /** リンク端点の解決（ポート・畳まれたグループの代表・座標端点に対応） */
     resolveEnd(link: any, ref: any, anchorProp: any): {
         node: never;
@@ -311,31 +345,57 @@ export class Diagram {
     _labelPts: Map<any, any> | undefined;
     /** リンクの描画署名（幾何＝pts と スタイル／選択が同じなら <g> を再利用する） */
     _linkSig(spec: any): string;
-    /** リンク1本の <g>（デタッチ）を組み立てて返す */
-    _buildLinkG(spec: any): any;
+    /** リンク1本の <g>（デタッチ）と、ラベルがあればその <g>（ラベル用レイヤーへ入れる）を組み立てて返す */
+    _buildLinkG(spec: any): {
+        g: any;
+        label: any;
+    };
     renderNodes(): void;
-    /** ノードの描画署名（x/y は transform で扱うので除外＝移動では作り直さない） */
-    _nodeSig(node: any, selected: any): string;
+    /** ノードの <g> を捨てる前の後片付け（タイプの unmount フック。HTMLノードのコンポーネント破棄など） */
+    _disposeNodeG(rec: any): void;
+    /**
+     * ノードの描画署名（x/y は transform で扱うので除外＝移動では作り直さない）。
+     * redrawOnSelect: false のタイプは選択状態も除外する（選択はクラスの切り替えだけで済む）。
+     */
+    _nodeSig(node: any, selected: any, def: any): string;
     /** ノード1個の <g>（デタッチ・transform 未設定）を組み立てて返す */
     _buildNodeG(node: any, selected: any): any;
     /** ノードのポート（明示的な接続点）を描く。ドラッグで接続を作る */
     drawPorts(g: any, node: any): void;
     drawLabel(g: any, node: any, def: any, style: any): void;
     drawAnchors(g: any, node: any, def: any): void;
+    /** ノードの角の丸み（選択枠を形に沿わせる用）。タイプの cornerRadius > style.radius > テーマ */
+    _cornerRadius(node: any, def: any): number;
     renderOverlay(): void;
     /** 単体で表示可能なSVG文字列を返す */
     exportSVG({ padding }?: {
         padding?: number | undefined;
     }): any;
     _exportSVGInner(padding?: number): any;
-    /** PNG Blob を生成する（既定でダウンロードも行う） */
-    exportPNG({ scale, download, filename }?: {
+    /**
+     * SVG 文字列内の外部画像（<image href="https://…">）を data URL に置き換える。
+     * SVG を画像として描くとき（PNG 書き出し）は外部リソースを読めないため。
+     * 取得できない画像（CORS 不許可など）は取り除き、イニシャル等のフォールバックを表示に戻す。
+     */
+    _inlineImages(svgStr: any): Promise<any>;
+    /**
+     * PNG Blob を生成する（既定でダウンロードも行う）。
+     * 写真などの外部画像は data URL に取り込んでから描く（inlineImages: false で無効化）。
+     * 取り込めない画像（CORS 不許可）はイニシャル表示になる。
+     */
+    exportPNG({ scale, download, filename, inlineImages }?: {
         scale?: number | undefined;
         download?: boolean | undefined;
         filename?: string | undefined;
+        inlineImages?: boolean | undefined;
     }): Promise<any>;
+    /** SVG 文字列を画像として描き、PNG の Blob にする */
+    _rasterize(svgStr: any, scale: any): Promise<any>;
+    /** foreignObject（HTML ノードなど）を、同じ位置・大きさの枠と名前に置き換えた SVG 文字列を返す */
+    _replaceForeignObjects(svgStr: any): any;
     destroy(): void;
 }
 import { SVGRenderer } from './renderer.js';
 import { CommandStack } from './commands.js';
+import { DetailController } from './detail.js';
 import { ContextMenu } from './contextmenu.js';

@@ -44,5 +44,11 @@ export function routeOrthogonalAvoid(ctx: any): {
 export function bezierPath(pts: any): string;
 /** 経路点 → SVGパス文字列 */
 export function pointsToPath(pts: any): string;
+/**
+ * 経路点 → 折れ角を丸めたSVGパス文字列（直交リンクの角を滑らかにつなぐ）。
+ * radius は角の丸め量。前後のセグメントが短い場合は半分までに自動で縮める。
+ * 経路点そのもの（当たり判定・ラベル位置の基準）は変えない＝見た目だけの処理。
+ */
+export function roundedPath(pts: any, radius?: number): string;
 /** 折れ線の中間点（全長の指定比率の位置） */
 export function polylinePoint(pts: any, ratio?: number): any;

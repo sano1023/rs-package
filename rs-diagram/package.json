@@ -1,6 +1,6 @@
 {
     "name": "@sano1023/rs-diagram",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "description": "依存ゼロのSVG作図・ダイアグラムライブラリ",
     "type": "module",
     "main": "./dist/rs-diagram.esm.min.js",
@@ -33,7 +33,10 @@
         "editor",
         "svg",
         "graph",
-        "plugin"
+        "plugin",
+        "orgchart",
+        "card",
+        "modal"
     ],
     "author": "ryusuke.sano <ryusuke.sano@parelabo.com>",
     "license": "SEE LICENSE IN LICENSE.txt",

@@ -86,7 +86,7 @@
 </head>
 <body>
 <header>
-    <h1>rs-diagram<small>v0.6 — <a href="./familytree.html">家系図デモ →</a> ／ <a href="./ecosystem.html">エコシステム連携デモ →</a></small></h1>
+    <h1>rs-diagram<small>v0.7 — <a href="./cards.html">デザインギャラリー（写真つきカード・詳細モーダル）→</a> ／ <a href="./familytree.html">家系図デモ →</a> ／ <a href="./ecosystem.html">エコシステム連携デモ →</a></small></h1>
     <div class="toolbar">
         <button id="btn-undo" title="Ctrl+Z">↩ 元に戻す</button>
         <button id="btn-redo" title="Ctrl+Y">↪ やり直す</button>
@@ -111,6 +111,14 @@
         <button id="btn-png">PNG出力</button>
         <span class="sep"></span>
         <label><input type="checkbox" id="chk-readonly"> 読み取り専用</label>
+        <span class="sep"></span>
+        <label>テーマ:
+            <select id="theme" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px">
+                <option value="light">ライト</option>
+                <option value="dark">ダーク</option>
+                <option value="classic">クラシック</option>
+            </select>
+        </label>
     </div>
     <div class="toolbar" style="margin-top:4px">
         <label>テンプレ:
@@ -170,6 +178,8 @@
             <li>複数選択→グループ化→見出し▶で折りたたみ</li>
             <li>ポート付きノードの●からドラッグで接続</li>
             <li>Tab巡回 / 矢印移動 / Enter編集 / Esc解除</li>
+            <li>右クリック→「詳細を表示」／読み取り専用ではクリックで詳細（v0.7）</li>
+            <li>テーマでライト / ダーク / クラシックを切替（v0.7）</li>
         </ul>
         <h2>イベントログ</h2>
         <ul id="log-list"></ul>
@@ -195,9 +205,19 @@
     const initial = {
         nodes: [
             { id: 'start', type: 'rounded', label: '申請', x: 320, y: 32 },
-            { id: 'input', type: 'rect', label: '見積書を添付', x: 320, y: 128 },
-            { id: 'check', type: 'diamond', label: '課長承認?', x: 310, y: 224 },
-            { id: 'order', type: 'rect', label: '発注処理', x: 320, y: 344, style: { fill: '#e3f2fd' } },
+            {
+                id: 'input', type: 'rect', label: '見積書を添付', x: 320, y: 128,
+                detail: {
+                    description: '取引先から受け取った見積書（PDF）を添付して申請します。',
+                    fields: { 担当: '申請者', 目安: '当日中' },
+                    links: [{ label: '申請の手引き', url: '#guide' }],
+                },
+            },
+            {
+                id: 'check', type: 'diamond', label: '課長承認?', x: 310, y: 224,
+                detail: { description: '10万円未満は課長決裁、10万円以上は部長決裁へ回ります。', fields: { 承認者: '課長', 期限: '2営業日' } },
+            },
+            { id: 'order', type: 'rect', label: '発注処理', x: 320, y: 344, style: { fill: '#e3f2fd' }, detail: { description: '購買システムへ登録し、取引先へ発注します。' } },
             { id: 'done', type: 'ellipse', label: '完了', x: 320, y: 440 },
             { id: 'note', type: 'text', label: '10万円以上は\n部長決裁', x: 528, y: 240 },
             { id: 'photo', type: 'image', label: '添付イメージ', x: 96, y: 120, image: SAMPLE_IMAGE },
@@ -217,6 +237,7 @@
         grid: { size: 8, snap: true, show: true },
         palette: '#palette',
         contextMenu: true,
+        detail: true,       // 読み取り専用ではクリックで詳細。編集中は右クリック→「詳細を表示」
         ariaLabel: '稟議フローの編集キャンバス',
     };
 
@@ -278,11 +299,14 @@
         diagram.on('layout', (e) => log('layout', `${e.name} (${e.moved})`));
         diagram.on('groupCollapse', (e) => log('groupCollapse', `${e.node.id}: ${e.collapsed}`));
         diagram.on('laneAdd', (e) => log('laneAdd', e.lane.id));
+        diagram.on('detailOpen', (e) => log('detailOpen', e.node.id));
+        diagram.on('detailClose', (e) => log('detailClose', e.id));
+        diagram.on('themeChange', (e) => log('themeChange', String(e.theme)));
     }
 
     function build(opts) {
         if (diagram) diagram.destroy();
-        diagram = createRSDiagram('#canvas', opts);
+        diagram = createRSDiagram('#canvas', { ...opts, theme: $('#theme').value });
         window.diagram = diagram;
         attachEvents();
         diagram.on('viewChange', updateStats);
@@ -353,6 +377,7 @@
         }
     };
     $('#chk-readonly').onchange = (e) => diagram.setReadOnly(e.target.checked);
+    $('#theme').onchange = (e) => diagram.setTheme(e.target.value);
 
     // ------------------------------------------------------------ v0.3 コントロール
     $('#tpl').onchange = (e) => {

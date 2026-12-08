@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rs-diagram デザインギャラリー — 写真つきカード・詳細モーダル・テーマ</title>
+<link rel="stylesheet" href="../dist/rs-diagram.css">
+<style>
+    * { box-sizing: border-box; }
+    :root {
+        --page-bg: #f4f6fb;
+        --ink: #0f172a;
+        --sub: #5b6779;
+        --line: #e3e8f0;
+        --brand: #4f46e5;
+        --font: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+    }
+    body { margin: 0; font-family: var(--font); background: var(--page-bg); color: var(--ink); line-height: 1.7; }
+    a { color: var(--brand); }
+
+    .top { padding: 44px 24px 8px; max-width: 1180px; margin: 0 auto; }
+    .top .eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: .12em; color: var(--brand); }
+    .top h1 { margin: 6px 0 10px; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.3; letter-spacing: .01em; }
+    .top p { margin: 0; max-width: 760px; color: var(--sub); font-size: 15px; }
+    .top nav { margin-top: 14px; display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 12px 24px 72px; }
+    .sec { margin-top: 32px; }
+    .sec > h2 { margin: 0 0 4px; font-size: 20px; }
+    .sec > p.lead { margin: 0 0 14px; color: var(--sub); font-size: 14px; max-width: 820px; }
+
+    .stage {
+        background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+        box-shadow: 0 18px 44px -28px rgba(15, 23, 42, .28);
+    }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px 18px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: #fbfcfe; }
+    .ctl { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--sub); }
+    .seg { display: inline-flex; padding: 3px; background: #eef1f6; border-radius: 10px; }
+    .seg button {
+        border: 0; background: none; padding: 5px 11px; border-radius: 8px; font: inherit; font-size: 12.5px;
+        color: #475569; cursor: pointer; white-space: nowrap;
+    }
+    .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(15, 23, 42, .14); }
+    .swatches { display: inline-flex; gap: 6px; }
+    .swatches button {
+        width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; padding: 0; cursor: pointer;
+        box-shadow: 0 0 0 1px #cbd5e1;
+    }
+    .swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+    .canvas { height: 500px; }
+    .canvas.sm { height: 320px; }
+    .hint { padding: 9px 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--sub); background: #fbfcfe; }
+
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } .canvas { height: 460px; } }
+    .ex h3 { margin: 0; padding: 14px 16px 2px; font-size: 15px; }
+    .ex p { margin: 0; padding: 0 16px 12px; font-size: 13px; color: var(--sub); }
+    pre {
+        margin: 0; padding: 14px 16px; background: #0f172a; color: #dbe4f3; font-size: 12px; line-height: 1.65;
+        overflow: auto; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; tab-size: 4;
+    }
+    pre .c { color: #7c8aa3; }
+    pre .k { color: #a5b4fc; }
+    pre .s { color: #86efac; }
+
+    /* ---- 例A: 中身を自作するモーダル（detail.render） */
+    .office { font-family: var(--font); color: #0f172a; }
+    .office img { display: block; width: 100%; height: 190px; object-fit: cover; }
+    .office-body { padding: 20px 24px 24px; }
+    .office-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; color: #b45309; }
+    .office h3 { margin: 4px 0 6px; font-size: 21px; }
+    .office p { margin: 0 0 16px; font-size: 14px; color: #475569; }
+    .office-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+    .office-stats div { padding: 10px 8px; border-radius: 12px; background: #f8fafc; text-align: center; }
+    .office-stats b { display: block; font-size: 18px; }
+    .office-stats span { font-size: 11.5px; color: #64748b; }
+    .office-actions { display: flex; gap: 8px; }
+    .office-actions a {
+        flex: 1; text-align: center; padding: 10px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+        text-decoration: none; border: 1px solid #e2e8f0; color: #0f172a;
+    }
+    .office-actions a.main { background: #0f172a; border-color: #0f172a; color: #fff; }
+
+    /* ---- 例B: CSS 変数とクラスでモーダルの見た目を変える（detail.className: 'washi'） */
+    .rsd-detail.washi {
+        --rsd-detail-bg: #fbf7ef;
+        --rsd-detail-text: #2b2118;
+        --rsd-detail-muted: #8a7a66;
+        --rsd-detail-border: #e6dcc9;
+        --rsd-detail-accent: #7c2d12;
+        --rsd-detail-radius: 6px;
+        --rsd-detail-width: 400px;
+        --rsd-detail-backdrop: rgba(43, 33, 24, .55);
+    }
+    .rsd-detail.washi .rsd-detail-name {
+        font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; font-weight: 600; letter-spacing: .12em;
+    }
+    .rsd-detail.washi .rsd-detail-avatar { border-radius: 8px; }
+    .rsd-detail.washi .rsd-detail-fields { border-radius: 4px; }
+
+    /* ---- 例D: HTML / CSS で作るアイテム（defineHtmlNode） */
+    .hx {
+        height: 100%; display: flex; flex-direction: column; padding: 12px 14px; border-radius: 16px;
+        background: linear-gradient(140deg, #ffffff, #f5f3ff); border: 1px solid #ddd6fe;
+        box-shadow: 0 10px 22px -14px rgba(76, 29, 149, .5);
+    }
+    .hx-head { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: #1e1b4b; }
+    .hx-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .hx-text { margin: 4px 0 auto; font-size: 12px; line-height: 1.55; color: #5b5b7a; }
+    .hx-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hx-foot a { font-size: 12px; color: #6d28d9; }
+    .hx-foot button {
+        border: 0; border-radius: 999px; padding: 5px 13px; font: inherit; font-size: 12px; font-weight: 600;
+        background: #6d28d9; color: #fff;
+    }
+    .hx-foot button:hover { background: #5b21b6; }
+    .rsd-node.rsd-selected .hx { border-color: #7c3aed; }
+</style>
+</head>
+<body>
+<header class="top">
+    <div class="eyebrow">RS-DIAGRAM v0.7</div>
+    <h1>写真つきカードと、クリックで開く詳細パネル</h1>
+    <p>アイテムに顔写真や画像を載せ、クリックすると詳細とリンクを表示します。カードのデザイン・色づけ・テーマ・モーダルの中身は、
+        すべて利用する側で切り替え・差し替えできます。</p>
+    <nav>
+        <a href="./index.html">エディタのデモ →</a>
+        <a href="./familytree.html">家系図のデモ →</a>
+        <a href="./ecosystem.html">連携のデモ →</a>
+    </nav>
+</header>
+
+<main>
+    <!-- ================================================================ 1. 組織図 -->
+    <section class="sec">
+        <h2>1. 写真つきの組織図</h2>
+        <p class="lead">人をクリックすると詳細が開きます（キーボードは Tab で移動・Enter で開く・Esc で閉じる）。
+            上のボタンでカードのデザイン・色づけ・テーマ・詳細の出し方を切り替えられます。</p>
+        <div class="stage">
+            <div class="bar">
+                <div class="ctl">デザイン
+                    <div class="seg" data-group="variant">
+                        <button data-v="horizontal" aria-pressed="true">横型</button>
+                        <button data-v="vertical">縦型</button>
+                        <button data-v="profile">プロフィール</button>
+                        <button data-v="compact">コンパクト</button>
+                        <button data-v="minimal">ミニマル</button>
+                    </div>
+                </div>
+                <div class="ctl">色づけ
+                    <div class="seg" data-group="tone">
+                        <button data-v="plain" aria-pressed="true">標準</button>
+                        <button data-v="tinted">淡色</button>
+                        <button data-v="solid">塗り</button>
+                    </div>
+                </div>
+                <div class="ctl">テーマ
+                    <div class="seg" data-group="theme">
+                        <button data-v="light" aria-pressed="true">ライト</button>
+                        <button data-v="dark">ダーク</button>
+                        <button data-v="classic">クラシック</button>
+                    </div>
+                </div>
+                <div class="ctl">詳細
+                    <div class="seg" data-group="mode">
+                        <button data-v="modal" aria-pressed="true">モーダル</button>
+                        <button data-v="drawer">ドロワー</button>
+                    </div>
+                </div>
+                <div class="ctl">色
+                    <div class="swatches" data-group="accent">
+                        <button data-v="" aria-pressed="true" title="部署ごとの色" style="background:conic-gradient(#4f46e5,#0ea5e9,#16a34a,#f59e0b,#db2777,#4f46e5)"></button>
+                        <button data-v="#e11d48" title="ローズ" style="background:#e11d48"></button>
+                        <button data-v="#0d9488" title="ティール" style="background:#0d9488"></button>
+                        <button data-v="#ea580c" title="オレンジ" style="background:#ea580c"></button>
+                    </div>
+                </div>
+            </div>
+            <div class="canvas" id="org"></div>
+            <div class="hint">空白をドラッグで移動 ／ Ctrl（⌘）＋ホイール・右下のボタンで拡大縮小</div>
+        </div>
+    </section>
+
+    <!-- ================================================================ 2. デザイン一覧 -->
+    <section class="sec">
+        <h2>2. カードのデザイン一覧</h2>
+        <p class="lead"><code>variant</code>（6 種類のレイアウト）と <code>tone</code>（3 種類の色づけ）の組み合わせです。
+            写真が無い・読み込めないときは、名前から作ったイニシャルを表示します（右端の列）。</p>
+        <div class="stage">
+            <div class="canvas" id="gallery" style="height:640px"></div>
+        </div>
+    </section>
+
+    <!-- ================================================================ 3. カスタマイズ -->
+    <section class="sec">
+        <h2>3. 利用する側でデザインを変える</h2>
+        <p class="lead">モーダルの中身・見た目、アイテムそのもののデザインを、ライブラリの外から差し替える 4 つの方法です。</p>
+        <div class="grid2">
+            <div class="stage ex">
+                <h3>A. モーダルの中身を自作する</h3>
+                <p><code>detail.render</code> が返した HTML（または要素）をそのまま表示します。拠点をクリックしてください。</p>
+                <div class="canvas sm" id="exA"></div>
+<pre><span class="k">createRSDiagram</span>(el, {
+    readOnly: <span class="k">true</span>,
+    detail: {
+        width: 460,
+        render: (node, { escape }) => <span class="s">`
+            &lt;article class="office"&gt;
+                &lt;img src="${escape(node.image)}" alt=""&gt;
+                &lt;h3&gt;${escape(node.name)}&lt;/h3&gt; …
+            &lt;/article&gt;`</span>,
+    },
+});</pre>
+            </div>
+            <div class="stage ex">
+                <h3>B. CSS 変数とクラスで見た目を変える</h3>
+                <p>既定のモーダルのまま、<code>--rsd-detail-*</code> と <code>.rsd-detail-*</code> で配色・角丸・書体を変えます。</p>
+                <div class="canvas sm" id="exB"></div>
+<pre><span class="c">/* detail: { className: 'washi' } */</span>
+.rsd-detail.washi {
+    --rsd-detail-bg: #fbf7ef;
+    --rsd-detail-accent: #7c2d12;
+    --rsd-detail-radius: 6px;
+}
+.rsd-detail.washi .rsd-detail-name {
+    font-family: "Yu Mincho", serif;
+}</pre>
+            </div>
+            <div class="stage ex">
+                <h3>C. 部品を組み合わせて独自のアイテムを描く</h3>
+                <p><code>defineNodeType</code> と <code>cardKit</code>（面・影・写真・省略つき文字・バッジ）で SVG のアイテムを作ります。画像の書き出しにもそのまま出ます。</p>
+                <div class="canvas sm" id="exC"></div>
+<pre><span class="k">const</span> kpi = <span class="k">defineNodeType</span>({
+    name: <span class="s">'kpi'</span>, labelPosition: <span class="s">'none'</span>,
+    draw(ctx) {
+        cardKit.surface(ctx, { radius: 16 });
+        cardKit.text(ctx, ctx.node.value, { x: 16, y: 56,
+            size: 26, weight: 700, maxWidth: ctx.width - 32 });
+        cardKit.badge(ctx, ctx.node.delta, { right: ctx.width - 14, y: 24 });
+    },
+});</pre>
+            </div>
+            <div class="stage ex">
+                <h3>D. HTML と CSS でアイテムを作る</h3>
+                <p><code>defineHtmlNode</code> で、いつもの HTML / CSS をそのままアイテムにします。中のリンクやボタンも動きます。</p>
+                <div class="canvas sm" id="exD"></div>
+<pre><span class="k">const</span> service = <span class="k">defineHtmlNode</span>({
+    name: <span class="s">'service'</span>, interactive: <span class="k">true</span>,
+    defaults: { width: 232, height: 124 },
+    render: (node, { escape }) => <span class="s">`
+        &lt;div class="hx"&gt;
+            &lt;b&gt;${escape(node.name)}&lt;/b&gt;
+            &lt;button data-open="${escape(node.id)}"&gt;詳細&lt;/button&gt;
+        &lt;/div&gt;`</span>,
+});</pre>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script type="module">
+    import {
+        createRSDiagram, defineNodeType, defineHtmlNode, cardKit, cardDefaultSize, sampleAvatar,
+    } from '../dist/rs-diagram.esm.min.js';
+
+    // ---------------------------------------------------------------- サンプルデータ
+    // 顔写真はサンプル用のイラスト（data URL）。実際には image に写真の URL を渡すだけでよい。
+    const DEPT = {
+        exec: { name: '経営', color: '#4f46e5' },
+        dev: { name: '開発部', color: '#16a34a' },
+        sales: { name: '営業部', color: '#0ea5e9' },
+        design: { name: 'デザイン部', color: '#db2777' },
+        admin: { name: '管理部', color: '#f59e0b' },
+    };
+    const PEOPLE = [
+        ['ceo', '山田 太郎', '代表取締役 CEO', 'M', 'exec', null, 'yamada', '創業者。経営全般と新規事業を統括しています。', 2009, 'online'],
+        ['cto', '鈴木 一郎', '取締役 CTO', 'M', 'dev', 'ceo', 'suzuki', 'プロダクト開発と技術選定の責任者。', 2011, 'online'],
+        ['cso', '佐藤 花子', '営業本部長', 'F', 'sales', 'ceo', 'sato', '法人営業とパートナー開拓を担当。', 2013, 'away'],
+        ['cdo', '中村 恵', 'デザイン部長', 'F', 'design', 'ceo', 'nakamura', 'ブランドと UI デザインを統括。', 2015, null],
+        ['cfo', '高橋 三郎', '管理部長', 'M', 'admin', 'ceo', 'takahashi', '経理・総務・人事を統括。', 2012, null],
+        ['d1', '渡辺 大', 'テックリード', 'M', 'dev', 'cto', 'watanabe', '基盤チームのリード。パフォーマンス改善が得意。', 2017, 'online'],
+        ['d2', '小川 美咲', 'エンジニア', 'F', 'dev', 'cto', 'ogawa', 'フロントエンド担当。', 2021, null],
+        ['s1', '田中 桃子', 'アカウント営業', 'F', 'sales', 'cso', 'tanaka', '大手のお客様を担当。', 2018, 'busy'],
+        ['s2', '伊藤 健', 'インサイドセールス', 'M', 'sales', 'cso', 'ito', '新規のお問い合わせ対応。', 2022, null],
+        ['g1', '松本 葵', 'UI デザイナー', 'F', 'design', 'cdo', 'matsumoto', 'デザインシステムを担当。', 2020, 'online'],
+        ['a1', '小林 実', '経理・人事', 'M', 'admin', 'cfo', 'kobayashi', '月次決算と採用・労務を担当。', 2016, null],
+    ].map(([id, name, title, sex, dept, parent, mail, bio, joined, status]) => ({
+        id, name, title, parent, status,
+        image: sampleAvatar(name, { sex }),
+        accent: DEPT[dept].color,
+        badge: id === 'ceo' ? 'CEO' : null,
+        detail: {
+            description: bio,
+            tags: [DEPT[dept].name, `${joined}年入社`],
+            fields: { 部署: DEPT[dept].name, 入社: `${joined}年4月`, メール: `${mail}@example.com`, サイト: 'https://example.com/' },
+            links: [
+                { label: 'プロフィールを見る', url: `#profile-${id}` },
+                { label: 'メールを送る', url: `mailto:${mail}@example.com` },
+            ],
+        },
+    }));
+
+    /** 風景イラスト（カバー画像のサンプル）。[空の上, 空の下, 太陽, 遠景, 中景, 近景] */
+    function scenery(colors, sunX = 170) {
+        const [a, b, sun, h1, h2, h3] = colors;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" preserveAspectRatio="xMidYMid slice">`
+            + `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`
+            + `<rect width="240" height="120" fill="url(#g)"/><circle cx="${sunX}" cy="40" r="17" fill="${sun}"/>`
+            + `<path d="M0 86Q40 52 88 76T172 64T240 80V120H0Z" fill="${h1}"/>`
+            + `<path d="M0 100Q60 70 122 94T240 88V120H0Z" fill="${h2}"/>`
+            + `<path d="M0 112Q70 94 140 108T240 104V120H0Z" fill="${h3}"/></svg>`);
+    }
+    const SCENES = {
+        dawn: scenery(['#fde68a', '#fda4af', '#fff7ed', '#c084fc', '#7c3aed', '#4c1d95'], 172),
+        sea: scenery(['#bae6fd', '#e0f2fe', '#fef9c3', '#38bdf8', '#0284c7', '#075985'], 60),
+        forest: scenery(['#d9f99d', '#ecfccb', '#fef08a', '#4ade80', '#16a34a', '#14532d'], 190),
+    };
+
+    // ================================================================ 1. 組織図
+    const state = { variant: 'horizontal', tone: 'plain', theme: 'light', mode: 'modal', accent: '' };
+    let org = null;
+
+    const themeOption = () => (state.accent
+        ? { preset: state.theme, accent: state.accent, selection: state.accent, anchor: state.accent }
+        : state.theme);
+
+    function buildOrg() {
+        if (org) org.destroy();
+        // 色: 既定は部署ごとの色。1色を選ぶと全員をその色（ブランドカラー）にそろえる
+        const people = state.accent ? PEOPLE.map((p) => ({ ...p, accent: state.accent })) : PEOPLE;
+        org = createRSDiagram('#org', {
+            template: 'orgchart',
+            data: { people, variant: state.variant, tone: state.tone },
+            readOnly: true,          // 閲覧用: クリックで詳細が開く
+            panOnDrag: true,         // 空白ドラッグで移動
+            wheel: 'modifier',       // ページのスクロールを奪わない（Ctrl+ホイールでズーム）
+            controls: true,          // 拡大・縮小・全体表示のボタン
+            theme: themeOption(),
+            detail: { mode: state.mode },
+            ariaLabel: '組織図',
+        });
+        org.zoomToFit({ padding: 28, maxScale: 1 });
+        window.org = org;
+    }
+
+    document.querySelectorAll('[data-group]').forEach((group) => {
+        group.addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const key = group.dataset.group;
+            state[key] = btn.dataset.v;
+            group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+            if (key === 'mode') org.setDetail({ mode: state.mode });     // 詳細の出し方だけ差し替える
+            else if (key === 'theme') org.setTheme(themeOption());       // テーマだけ差し替える
+            else buildOrg();                                             // デザイン・色づけ・色はデータごと作り直す
+        });
+    });
+    buildOrg();
+
+    // ================================================================ 2. デザイン一覧
+    {
+        const VARIANTS = [
+            ['horizontal', '横型（既定）', { name: '佐藤 花子', title: '営業本部長', sex: 'F', accent: '#0ea5e9', status: 'online' }],
+            ['vertical', '縦型', { name: '鈴木 一郎', title: '取締役 CTO', sex: 'M', accent: '#16a34a', tags: ['開発', '基盤'] }],
+            ['profile', 'プロフィール型', { name: '中村 恵', title: 'デザイン部長', sex: 'F', accent: '#db2777' }],
+            ['cover', 'カバー型', { name: '軽井沢オフィス', title: '長野県・サテライト拠点', accent: '#7c3aed', cover: 'dawn', badge: 'NEW', description: '森に囲まれた合宿向けの拠点です。' }],
+            ['compact', 'コンパクト', { name: '渡辺 大', sex: 'M', accent: '#4f46e5' }],
+            ['minimal', 'ミニマル', { name: '松本 葵', title: 'UI デザイナー', sex: 'F', accent: '#f59e0b' }],
+            ['horizontal', '写真なし', { name: '高橋 三郎', title: '管理部長', accent: '#f59e0b', noImage: true, badge: '3' }],
+        ];
+        const TONES = [['plain', '標準 plain'], ['tinted', '淡色 tinted'], ['solid', '塗り solid']];
+        const nodes = [];
+        const GAP_X = 36;
+        const GAP_Y = 44;
+        const LEFT = 120;
+        let y = 56;
+        const colX = [];
+        {
+            let x = LEFT;
+            for (const [variant, , base] of VARIANTS) {
+                colX.push(x);
+                x += cardDefaultSize({ variant, ...base }).width + GAP_X;
+            }
+        }
+        VARIANTS.forEach(([variant, label, base], c) => {
+            const w = cardDefaultSize({ variant, ...base }).width;
+            nodes.push({ type: 'text', label, x: colX[c], y: 12, width: w, height: 28, style: { fontSize: 12.5 } });
+        });
+        TONES.forEach(([tone, toneLabel]) => {
+            const sizes = VARIANTS.map(([variant, , base]) => cardDefaultSize({ variant, ...base }));
+            const rowH = Math.max(...sizes.map((s) => s.height));
+            nodes.push({ type: 'text', label: toneLabel, x: 0, y: y + rowH / 2 - 14, width: LEFT - 16, height: 28, style: { fontSize: 12.5 } });
+            VARIANTS.forEach(([variant, label, base], c) => {
+                const { sex, cover, noImage, ...rest } = base;
+                const size = sizes[c];
+                nodes.push({
+                    type: 'card', variant, tone, ...rest,
+                    image: noImage ? null : (cover ? SCENES[cover] : sampleAvatar(base.name, { sex })),
+                    x: colX[c], y: y + (rowH - size.height) / 2,
+                    detail: {
+                        description: `variant: '${variant}' / tone: '${tone}' のカードです。`,
+                        fields: { デザイン: label, 色づけ: toneLabel },
+                    },
+                });
+            });
+            y += rowH + GAP_Y;
+        });
+        const gallery = createRSDiagram('#gallery', {
+            nodes, readOnly: true, panOnDrag: true, wheel: 'modifier', controls: true, detail: true,
+            ariaLabel: 'カードのデザイン一覧',
+        });
+        gallery.zoomToFit({ padding: 28, maxScale: 1 });
+        window.gallery = gallery;
+    }
+
+    // ================================================================ 3-A. モーダルの中身を自作
+    {
+        const offices = [
+            { id: 'tokyo', name: '東京本社', title: '東京都・渋谷区', scene: 'sea', people: 86, since: 2009, rooms: 12, text: '営業・管理部門の拠点。来客用のラウンジがあります。' },
+            { id: 'karuizawa', name: '軽井沢オフィス', title: '長野県・軽井沢町', scene: 'dawn', people: 14, since: 2021, rooms: 4, text: '森に囲まれた合宿向けのサテライト拠点です。' },
+            { id: 'fukuoka', name: '福岡ラボ', title: '福岡県・福岡市', scene: 'forest', people: 32, since: 2018, rooms: 6, text: '開発チームの拠点。検証用の機材を備えています。' },
+        ];
+        const exA = createRSDiagram('#exA', {
+            readOnly: true, panOnDrag: true, wheel: 'modifier',
+            nodes: offices.map((o, i) => ({
+                id: o.id, type: 'card', variant: 'cover', name: o.name, title: o.title, image: SCENES[o.scene],
+                x: i * 330, y: 0, office: o,
+            })),
+            links: [
+                { from: 'tokyo', to: 'karuizawa', arrow: 'none', label: '新幹線 70分' },
+                { from: 'karuizawa', to: 'fukuoka', arrow: 'none', style: { dash: '5 4' } },
+            ],
+            detail: {
+                width: 460,
+                // 中身をすべて自作する。ノードのデータは escape() を通して HTML に入れる
+                render: (node, { escape }) => {
+                    const o = node.office;
+                    return `
+                        <article class="office">
+                            <img src="${escape(node.image)}" alt="">
+                            <div class="office-body">
+                                <div class="office-kicker">OFFICE</div>
+                                <h3>${escape(node.name)}</h3>
+                                <p>${escape(o.text)}</p>
+                                <div class="office-stats">
+                                    <div><b>${escape(o.people)}</b><span>在籍</span></div>
+                                    <div><b>${escape(o.rooms)}</b><span>会議室</span></div>
+                                    <div><b>${escape(o.since)}</b><span>開設</span></div>
+                                </div>
+                                <div class="office-actions">
+                                    <a href="#map-${escape(node.id)}">地図を開く</a>
+                                    <a class="main" href="#reserve-${escape(node.id)}">会議室を予約</a>
+                                </div>
+                            </div>
+                        </article>`;
+                },
+            },
+        });
+        exA.zoomToFit({ padding: 28, maxScale: 1 });
+        window.exA = exA;
+    }
+
+    // ================================================================ 3-B. CSS 変数とクラス
+    {
+        const exB = createRSDiagram('#exB', {
+            template: 'familytree',
+            data: {
+                ego: 'me',
+                people: [
+                    { id: 'gf', name: '山田 清', sex: 'M', born: 1902, died: 1978, spouse: 'gm' },
+                    { id: 'gm', name: '山田 松', sex: 'F', born: 1908, died: 1990 },
+                    { id: 'f', name: '山田 昭夫', sex: 'M', born: 1930, died: 2001, father: 'gf', mother: 'gm', spouse: 'm' },
+                    { id: 'm', name: '山田 良子', sex: 'F', born: 1935 },
+                    { id: 'me', name: '山田 健一', sex: 'M', born: 1955, father: 'f', mother: 'm', spouse: 'w' },
+                    { id: 'w', name: '山田 恵子', sex: 'F', born: 1958 },
+                    { id: 'sis', name: '高橋 和子', sex: 'F', born: 1953, father: 'f', mother: 'm' },
+                    { id: 'c1', name: '山田 太一', sex: 'M', born: 1980, father: 'me', mother: 'w' },
+                    { id: 'c2', name: '山田 直美', sex: 'F', born: 1983, father: 'me', mother: 'w' },
+                ].map((p) => ({
+                    ...p,
+                    image: sampleAvatar(p.name, { sex: p.sex, gray: p.born < 1940 }),
+                    detail: { description: `${p.name}（${p.born}年生まれ）の記録です。`, links: [{ label: '年表を見る', url: `#history-${p.id}` }] },
+                })),
+            },
+            readOnly: true, panOnDrag: true, wheel: 'modifier',
+            // 既定のモーダルのまま、クラスを付けて CSS で見た目を変える（このページの <style> の .washi）
+            detail: { className: 'washi' },
+        });
+        exB.zoomToFit({ padding: 24, maxScale: 1 });
+        window.exB = exB;
+    }
+
+    // ================================================================ 3-C. cardKit で独自のアイテム
+    {
+        const kpi = defineNodeType({
+            name: 'kpi',
+            defaults: { width: 204, height: 116 },
+            labelPosition: 'none',       // 文字は自分で描く
+            redrawOnSelect: false,
+            cornerRadius: 16,
+            draw(ctx) {
+                const { renderer, group, node, width: w, height: h, theme } = ctx;
+                const color = node.accent || theme.accent;
+                const down = String(node.delta || '').startsWith('-');
+                cardKit.surface(ctx, { radius: 16 });                                   // 影つきの面
+                cardKit.text(ctx, node.label, { x: 16, y: 24, size: 12, color: theme.muted, maxWidth: w - 96 });
+                cardKit.text(ctx, node.value, { x: 16, y: 56, size: 26, weight: 700, maxWidth: w - 32 });
+                cardKit.badge(ctx, { text: node.delta, color: down ? '#ef4444' : '#16a34a' }, { right: w - 14, y: 24 });
+                // ミニ棒グラフ
+                const bars = node.series || [];
+                const max = Math.max(...bars, 1);
+                const bw = (w - 32 - (bars.length - 1) * 4) / Math.max(1, bars.length);
+                bars.forEach((v, i) => {
+                    const bh = Math.max(2, (v / max) * 24);
+                    renderer.rect({
+                        x: 16 + i * (bw + 4), y: h - 14 - bh, width: bw, height: bh, rx: 2,
+                        fill: color, 'fill-opacity': 0.25 + 0.75 * (i / Math.max(1, bars.length - 1)),
+                    }, group);
+                });
+            },
+        });
+        const exC = createRSDiagram('#exC', {
+            nodeTypes: [kpi],
+            readOnly: true, panOnDrag: true, wheel: 'modifier', detail: true,
+            nodes: [
+                { id: 'visit', type: 'kpi', label: 'サイト訪問', value: '128,400', delta: '+12%', accent: '#4f46e5', series: [4, 5, 5, 6, 7, 7, 9, 10], x: 0, y: 0, detail: { name: 'サイト訪問', description: '月間のユニーク訪問数です。' } },
+                { id: 'trial', type: 'kpi', label: '無料トライアル', value: '3,912', delta: '+8%', accent: '#0ea5e9', series: [3, 4, 4, 5, 5, 6, 6, 7], x: 268, y: 0, detail: { name: '無料トライアル', description: '月間の申込み件数です。' } },
+                { id: 'paid', type: 'kpi', label: '成約', value: '486', delta: '-3%', accent: '#16a34a', series: [6, 6, 7, 6, 7, 6, 6, 5], x: 536, y: 0, detail: { name: '成約', description: '月間の成約件数です。' } },
+            ],
+            links: [
+                { from: 'visit', to: 'trial', label: '3.0%' },
+                { from: 'trial', to: 'paid', label: '12.4%' },
+            ],
+        });
+        exC.zoomToFit({ padding: 28, maxScale: 1 });
+        window.exC = exC;
+    }
+
+    // ================================================================ 3-D. HTML / CSS のアイテム
+    {
+        const service = defineHtmlNode({
+            name: 'service',
+            defaults: { width: 232, height: 124 },
+            interactive: true,           // 中のリンク・ボタンを操作できるようにする
+            render: (node, { escape }) => `
+                <div class="hx">
+                    <div class="hx-head"><span class="hx-dot" style="background:${escape(node.color)}"></span>${escape(node.name)}</div>
+                    <div class="hx-text">${escape(node.text)}</div>
+                    <div class="hx-foot">
+                        <a href="#docs-${escape(node.id)}">ドキュメント</a>
+                        <button type="button" data-open="${escape(node.id)}">詳細</button>
+                    </div>
+                </div>`,
+        });
+        const exD = createRSDiagram('#exD', {
+            nodeTypes: [service],
+            panOnDrag: true, wheel: 'modifier', styleBar: false,
+            detail: { trigger: 'manual', mode: 'modal' },   // クリックでは開かず、ボタンから openDetail() で開く
+            nodes: [
+                { id: 'web', type: 'service', name: 'Web アプリ', color: '#8b5cf6', text: 'お客様が使う画面。React で実装。', x: 0, y: 0, detail: { description: 'お客様向けの画面です。', fields: { 担当: '開発部', 稼働率: '99.98%' } } },
+                { id: 'api', type: 'service', name: 'API サーバ', color: '#0ea5e9', text: '認証と業務ロジック。', x: 300, y: 0, detail: { description: '認証と業務ロジックを担当します。', fields: { 担当: '基盤チーム', 稼働率: '99.95%' } } },
+            ],
+            links: [{ from: 'web', to: 'api', label: 'HTTPS' }],
+        });
+        // HTML の中のボタンから詳細を開く
+        document.querySelector('#exD').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-open]');
+            if (btn) exD.openDetail(btn.dataset.open);
+        });
+        exD.zoomToFit({ padding: 32, maxScale: 1 });
+        window.exD = exD;
+    }
+</script>
+</body>
+</html>

@@ -21,7 +21,10 @@ export function familyUnions(people: any): {
 export function familyGenerations(people: any, egoId: any): Map<id, number>;
 /**
  * 家系図を構築する（テンプレートの build）。
- * @param {object} data { ego, people, layout?, scope? }。people 省略時はサンプル家系
+ * @param {object} data { ego, people, layout?, scope?, variant?, tone? }。people 省略時はサンプル家系
+ *   - variant: 人物カードのデザイン（'horizontal' 既定 / 'vertical' / 'compact' / 'profile' など）。
+ *            カードの大きさ（layout.personW / personH）は variant に合わせて自動で決まる
+ *   - tone: カードの色づけ（'plain' 既定 / 'tinted' / 'solid'）
  *   - scope: 'reachable'（既定）… ego から辿れる親族だけ（直系祖先＋兄弟姉妹＋子孫＋配偶者）
  *            'all' … 全員を配置（親を持たない人を根に系統樹の森として並べる。
  *                    ego は刈り込みに使わずハイライトのみ — 大きな家系を丸ごと探索する用途）
@@ -46,6 +49,7 @@ export function makeRandomFamily({ size, seed }?: object): any[];
  * 父（father）視点に切り替えると兄弟として現れる — 視点切替のデモ用。
  */
 export function sampleFamily(): ({
+    image: string;
     id: string;
     name: string;
     sex: string;
@@ -56,6 +60,7 @@ export function sampleFamily(): ({
     spouse?: undefined;
     ego?: undefined;
 } | {
+    image: string;
     id: string;
     name: string;
     sex: string;
@@ -66,6 +71,7 @@ export function sampleFamily(): ({
     spouse?: undefined;
     ego?: undefined;
 } | {
+    image: string;
     id: string;
     name: string;
     sex: string;
@@ -76,6 +82,7 @@ export function sampleFamily(): ({
     spouse: string;
     ego?: undefined;
 } | {
+    image: string;
     id: string;
     name: string;
     sex: string;
@@ -86,6 +93,7 @@ export function sampleFamily(): ({
     spouse?: undefined;
     ego?: undefined;
 } | {
+    image: string;
     id: string;
     name: string;
     sex: string;
@@ -96,6 +104,7 @@ export function sampleFamily(): ({
     spouse?: undefined;
     ego?: undefined;
 } | {
+    image: string;
     id: string;
     name: string;
     sex: string;
@@ -106,6 +115,7 @@ export function sampleFamily(): ({
     died?: undefined;
     ego?: undefined;
 } | {
+    image: string;
     id: string;
     name: string;
     sex: string;
@@ -124,10 +134,18 @@ export namespace FAMILY_LAYOUT {
     let rowGap: number;
     let unionSize: number;
 }
+export namespace FAMILY_COLORS {
+    let M: string;
+    let F: string;
+    let other: string;
+    let ego: string;
+}
 /**
- * 家系図の人物カード（氏名＋生没年。sex でアクセント色、ego は強調＋「本人」バッジ）。
- *   - node.image があれば左に円形の顔写真（URL / dataURL）
- *   - node.url があればカーソルが pointer になる（遷移はアプリ側で nodeClick を拾う）
+ * 家系図の人物カード（顔写真＋氏名＋生没年）。カード（card）と同じ仕組みで描く:
+ *   - node.image があれば顔写真（URL / dataURL）。無ければ性別色のイニシャル
+ *   - 本人（ego）は淡い色づけ＋「本人」バッジ
+ *   - variant（'vertical' など）・tone・accent・badge を個別に指定すればそちらが優先
+ *   - クリックで詳細パネルを開く設定（options.detail）なら、生没年などが既定で表示される
  */
 export const familyPerson: {
     defaults: any;

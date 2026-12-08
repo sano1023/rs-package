@@ -3,27 +3,99 @@
  *
  * テーマは CSSカスタムプロパティ（--rsd-*）で差し替える。
  * 描画要素（SVG）の色は exportSVG の単体表示のためコアが属性として解決するので、
- * ここでは UI（パレット・メニュー・カーソル・フォーカス）と既定テーマ値を定義する。
+ * ここでは「テーマの値」と UI（パレット・メニュー・詳細パネル・カーソル・フォーカス）を定義する。
+ *
+ * テーマの切り替え:
+ *   - プリセット: createRSDiagram(el, { theme: 'dark' }) / diagram.setTheme('classic')
+ *     → ラッパーに .rsd-theme-<名前> が付く（独自テーマは同じ形のクラスを CSS で定義すればよい）
+ *   - 個別の上書き: .rsd { --rsd-accent: #e11d48; --rsd-node-radius: 16; } など
+ *
+ * 下の .rsd / .rsd-theme-* ブロックの値は src/theme.js と一致させること（test/theme.test.mjs が検査する）。
  */
 
-.rsd {
-    /* テーマ（--rsd-* を上書きして差し替え） */
+/* ================================================================ テーマ（既定 = light） */
+
+.rsd,
+.rsd-menu,
+.rsd-palette,
+.rsd-ghost,
+.rsd-detail--modal,
+.rsd-image-modal {
+    --rsd-bg: #f8fafc;                 /* キャンバスの背景 */
+    --rsd-grid: #d3dbe6;               /* グリッド（ドット / 細線） */
+    --rsd-grid-strong: #b9c4d3;        /* グリッドの太線（方眼のとき） */
+    --rsd-grid-type: dots;             /* dots | lines | none */
+    --rsd-node-fill: #ffffff;          /* アイテムの面 */
+    --rsd-node-stroke: #c8d1de;        /* アイテムの枠線 */
+    --rsd-text: #1e293b;               /* 文字 */
+    --rsd-muted: #64748b;              /* 補助の文字（肩書き・説明） */
+    --rsd-subtle: #f1f5f9;             /* 淡い面（タグ・ホバー） */
+    --rsd-link: #94a3b8;               /* 線 */
+    --rsd-selection: #4f46e5;          /* 選択 */
+    --rsd-accent: #4f46e5;             /* アクセント（バッジ・強調・リンクボタン） */
+    --rsd-guide: #f43f5e;              /* 整列ガイド */
+    --rsd-anchor: #4f46e5;             /* 接続点 */
+    --rsd-handle: #ffffff;             /* ハンドルの塗り */
+    --rsd-shadow: #0f172a;             /* 影の色 */
+    --rsd-shadow-opacity: 1;           /* 影の濃さ（0 で影なし） */
+    --rsd-font: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+    --rsd-font-size: 13;               /* ラベルの文字サイズ（px・単位なし） */
+    --rsd-node-stroke-width: 1.25;     /* 枠線の太さ */
+    --rsd-node-radius: 10;             /* カードなど「面」の角丸 */
+    --rsd-shape-radius: 6;             /* 基本図形（四角形）の角丸 */
+    --rsd-link-width: 1.5;             /* 線の太さ */
+    --rsd-link-radius: 8;              /* 折れ線の角の丸み（0 で直角） */
+}
+
+/* ダーク */
+.rsd-theme-dark {
+    --rsd-bg: #0b1120;
+    --rsd-grid: #1f2a3c;
+    --rsd-grid-strong: #2c3a50;
+    --rsd-node-fill: #162032;
+    --rsd-node-stroke: #2f3d55;
+    --rsd-text: #e6ebf3;
+    --rsd-muted: #8f9db3;
+    --rsd-subtle: #1e2a40;
+    --rsd-link: #5b6b84;
+    --rsd-selection: #818cf8;
+    --rsd-accent: #818cf8;
+    --rsd-guide: #fb7185;
+    --rsd-anchor: #818cf8;
+    --rsd-handle: #0b1120;
+    --rsd-shadow: #000000;
+    --rsd-shadow-opacity: 2.4;
+    color-scheme: dark;
+}
+
+/* クラシック（v0.6 までの見た目: 濃い枠線・方眼・直角の線・影なし） */
+.rsd-theme-classic {
     --rsd-bg: #ffffff;
     --rsd-grid: #e5eaf1;
     --rsd-grid-strong: #d3dbe6;
-    --rsd-node-fill: #ffffff;
+    --rsd-grid-type: lines;
     --rsd-node-stroke: #475569;
-    --rsd-text: #1e293b;
     --rsd-link: #64748b;
     --rsd-selection: #2563eb;
+    --rsd-accent: #2563eb;
     --rsd-guide: #ef4444;
     --rsd-anchor: #2563eb;
-    --rsd-handle: #ffffff;
+    --rsd-shadow-opacity: 0;
+    --rsd-node-stroke-width: 1.5;
+    --rsd-node-radius: 8;
+    --rsd-shape-radius: 0;
+    --rsd-link-radius: 0;
+}
 
+/* ================================================================ キャンバス */
+
+.rsd {
     position: relative;
     width: 100%;
     height: 100%;
     background: var(--rsd-bg);
+    color: var(--rsd-text);
+    font-family: var(--rsd-font);
     overflow: hidden;
     outline: none;
 }
@@ -43,209 +115,43 @@
     -webkit-user-select: none;
 }
 
-/* ---------------------------------------------------------------- ノード */
+/* パン（カメラ移動）・線描画モード */
+.rsd.rsd-pan-ready svg { cursor: grab; }
+.rsd.rsd-panning svg { cursor: grabbing !important; }
+.rsd.rsd-drawing svg { cursor: crosshair; }
 
-.rsd-node {
-    cursor: move;
-}
+/* ================================================================ ノード */
 
-.rsd-readonly .rsd-node {
-    cursor: pointer;
-}
+.rsd-node { cursor: move; }
+.rsd-readonly .rsd-node { cursor: pointer; }
+.rsd-node:focus { outline: none; }
 
-/* 接続アンカー: ホバー/選択時のみ表示・操作可能 */
+/* 影: 通常は控えめ、ホバーで少し濃くして「持ち上がる」感じを出す */
+.rsd-shadow { transition: opacity 0.16s ease; }
+.rsd-node:hover .rsd-shadow,
+.rsd-node.rsd-selected .rsd-shadow { opacity: 1; }
+
+/* クリックで詳細が開くアイテム: ホバーで枠をアクセント色に */
+.rsd-surface { transition: stroke 0.16s ease; }
+.rsd-node.rsd-clickable:hover .rsd-surface { stroke: var(--rsd-accent); }
+
+/* 接続アンカー: ホバー時のみ表示・操作可能（当たり判定は透明円で常に大きい） */
 .rsd-anchor {
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.12s ease;
     cursor: crosshair;
 }
-
 .rsd-node:hover .rsd-anchor,
 .rsd-node.rsd-selected .rsd-anchor {
     opacity: 1;
     pointer-events: all;
 }
-
-.rsd-readonly .rsd-anchor {
-    display: none;
-}
-
-/* リサイズハンドルのカーソル */
-.rsd-handle[data-dir="nw"], .rsd-handle[data-dir="se"] { cursor: nwse-resize; }
-.rsd-handle[data-dir="ne"], .rsd-handle[data-dir="sw"] { cursor: nesw-resize; }
-.rsd-handle[data-dir="n"], .rsd-handle[data-dir="s"] { cursor: ns-resize; }
-.rsd-handle[data-dir="e"], .rsd-handle[data-dir="w"] { cursor: ew-resize; }
-
-/* ---------------------------------------------------------------- パレット */
-
-.rsd-palette {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-    gap: 8px;
-    padding: 8px;
-}
-
-.rsd-palette-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    padding: 8px 4px 6px;
-    border: 1px solid #dbe2ec;
-    border-radius: 8px;
-    background: #fff;
-    cursor: grab;
-    transition: border-color 0.12s ease, box-shadow 0.12s ease;
-}
-
-.rsd-palette-item:hover {
-    border-color: var(--rsd-selection, #2563eb);
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
-}
-
-.rsd-palette-item:active {
-    cursor: grabbing;
-}
-
-.rsd-palette-preview {
-    width: 100%;
-    height: 40px;
-    pointer-events: none;
-}
-
-.rsd-palette-label {
-    font-size: 11px;
-    color: #475569;
-    line-height: 1.2;
-    text-align: center;
-}
-
-/* パレットD&Dのゴースト */
-.rsd-ghost {
-    position: fixed;
-    z-index: 9999;
-    pointer-events: none;
-    opacity: 0.85;
-    filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.25));
-}
-
-/* ---------------------------------------------------------------- コンテキストメニュー */
-
-.rsd-menu {
-    position: fixed;
-    z-index: 10000;
-    min-width: 168px;
-    padding: 4px;
-    background: #fff;
-    border: 1px solid #dbe2ec;
-    border-radius: 8px;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
-    font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-}
-
-.rsd-menu-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    width: 100%;
-    padding: 6px 10px;
-    border: 0;
-    border-radius: 5px;
-    background: none;
-    font-size: 13px;
-    color: #1e293b;
-    text-align: left;
-    cursor: pointer;
-}
-
-.rsd-menu-item:hover:not(:disabled) {
-    background: #eef2ff;
-}
-
-.rsd-menu-item:disabled {
-    color: #94a3b8;
-    cursor: default;
-}
-
-.rsd-menu-shortcut {
-    font-size: 11px;
-    color: #94a3b8;
-}
-
-.rsd-menu-sep {
-    height: 1px;
-    margin: 4px 6px;
-    background: #e2e8f0;
-}
-
-/* ============================================================ v0.2 追加分 */
-
-/* パン（カメラ移動） */
-.rsd.rsd-pan-ready svg { cursor: grab; }
-.rsd.rsd-panning svg { cursor: grabbing !important; }
-.rsd.rsd-drawing svg { cursor: crosshair; }
-
-/* アンカー: ホバーで拡大表示（当たり判定は透明円で常に大きい） */
+.rsd-readonly .rsd-anchor { display: none; }
 .rsd-anchors { opacity: 0; transition: opacity 0.12s; }
 .rsd-node:hover .rsd-anchors, .rsd-anchors:hover { opacity: 1; }
 .rsd-anchor-hit { cursor: crosshair; }
 .rsd-anchor-hit:hover + .rsd-anchor-dot { r: 6; }
-
-/* リンク */
-.rsd-link { cursor: pointer; }
-.rsd-linkend { cursor: move; }
-
-/* パレットの線ツール */
-.rsd-palette-tool.rsd-active {
-    outline: 2px solid var(--rsd-selection, #2563eb);
-    outline-offset: -2px;
-    border-radius: 8px;
-    background: #eff6ff;
-}
-
-/* スタイルバー */
-.rsd-stylebar {
-    position: absolute;
-    top: 8px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
-    padding: 6px 10px;
-    z-index: 20;
-    font-size: 12px;
-    color: #475569;
-}
-.rsd { position: relative; }
-.rsd-stylebar-field { display: flex; align-items: center; gap: 4px; cursor: pointer; }
-.rsd-stylebar-field input[type="color"] {
-    width: 26px;
-    height: 22px;
-    padding: 0;
-    border: 1px solid #cbd5e1;
-    border-radius: 4px;
-    background: none;
-    cursor: pointer;
-}
-.rsd-stylebar-field input[type="range"] { width: 70px; }
-.rsd-stylebar-btn {
-    border: 1px solid #cbd5e1;
-    background: #fff;
-    border-radius: 5px;
-    padding: 2px 8px;
-    font-size: 11.5px;
-    cursor: pointer;
-}
-.rsd-stylebar-btn:hover { background: #f1f5f9; }
-
-/* ============================================================ v0.3 追加分 */
 
 /* ポート（明示的な接続点）: ホバー/選択で表示 */
 .rsd-ports { opacity: 0; transition: opacity 0.12s; }
@@ -254,9 +160,15 @@
 .rsd-port-hit:hover + .rsd-port-dot { r: 6; }
 .rsd-readonly .rsd-ports { display: none; }
 
+/* リサイズハンドルのカーソル */
+.rsd-handle[data-dir="nw"], .rsd-handle[data-dir="se"] { cursor: nwse-resize; }
+.rsd-handle[data-dir="ne"], .rsd-handle[data-dir="sw"] { cursor: nesw-resize; }
+.rsd-handle[data-dir="n"], .rsd-handle[data-dir="s"] { cursor: ns-resize; }
+.rsd-handle[data-dir="e"], .rsd-handle[data-dir="w"] { cursor: ew-resize; }
+
 /* グループ */
-.rsd-group .rsd-collapse-toggle { cursor: pointer; }
 .rsd-group { cursor: move; }
+.rsd-group .rsd-collapse-toggle { cursor: pointer; }
 
 /* スイムレーン */
 .rsd-lane { cursor: move; }
@@ -264,36 +176,612 @@
 .rsd-lane-handle { cursor: nwse-resize; }
 .rsd-readonly .rsd-lane { cursor: default; }
 
-/* リンクラベルのドラッグハンドル */
+/* リンク */
+.rsd-link { cursor: pointer; }
+.rsd-linkend { cursor: move; }
 .rsd-labelhandle { cursor: move; }
 .rsd-link-label { cursor: move; }
+.rsd-readonly .rsd-link, .rsd-readonly .rsd-link-label { cursor: default; }
 
-/* ラベルエディタ */
-.rsd-label-editor {
-    position: absolute;
-    z-index: 30;
-    border: 1.5px solid var(--rsd-selection, #2563eb);
-    border-radius: 6px;
-    padding: 4px 6px;
-    font: inherit;
+/* ---------------------------------------------------------------- HTML ノード（defineHtmlNode） */
+
+/* 既定はノード全体が1つの掴める面（中身はイベントを取らない） */
+.rsd-html-fo { overflow: visible; }
+.rsd-html {
+    pointer-events: none;
+    font-family: var(--rsd-font);
     font-size: 13px;
-    resize: none;
-    background: #fff;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.15);
-    text-align: center;
+    line-height: 1.5;
+    color: var(--rsd-text);
 }
+/* interactive: 中のリンク・ボタン・入力欄をそのまま操作できる */
+.rsd-html-interactive { pointer-events: auto; }
+.rsd-html-interactive a[href],
+.rsd-html-interactive button,
+.rsd-html-interactive summary,
+.rsd-html-interactive [data-rsd-interactive] { cursor: pointer; }
+.rsd-html-interactive input,
+.rsd-html-interactive textarea { cursor: text; user-select: text; -webkit-user-select: text; }
 
-/* ============================================================
-   v0.5 エコシステム連携（rs-chart 内包ノード・rs-image 編集モーダル）
-   ============================================================ */
+/* ---------------------------------------------------------------- チャート内包ノード（rs-chart 連携） */
 
-/* チャート内包ノード: foreignObject 埋め込みはノードのサムネイル。
-   ドラッグ/選択はノード側の透明ヒット面で拾うので、埋め込み自体はイベントを取らない。 */
+/* foreignObject 埋め込みはノードのサムネイル。ドラッグ/選択はノード側の透明ヒット面で拾う */
 .rsd-embed-chart { pointer-events: none; overflow: visible; }
 .rsd-embed-host { pointer-events: none; }
 .rsd-embed-fallback { pointer-events: none; }
 
-/* rs-image 編集モーダル */
+/* ================================================================ パレット */
+
+.rsd-palette {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 8px;
+    padding: 8px;
+    font-family: var(--rsd-font);
+}
+
+.rsd-palette-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 4px 6px;
+    border: 1px solid var(--rsd-node-stroke);
+    border-radius: 10px;
+    background: var(--rsd-bg);
+    cursor: grab;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+}
+
+.rsd-palette-item:hover {
+    border-color: var(--rsd-accent);
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.18);
+    transform: translateY(-1px);
+}
+
+.rsd-palette-item:active { cursor: grabbing; transform: none; }
+
+.rsd-palette-preview {
+    display: block;
+    width: 100%;
+    height: 40px;
+    pointer-events: none;
+    overflow: visible;
+}
+/* 縮小表示でも線が細りすぎないようにする */
+.rsd-palette-preview * { vector-effect: non-scaling-stroke; }
+
+.rsd-palette-label {
+    font-size: 11px;
+    color: var(--rsd-muted);
+    line-height: 1.2;
+    text-align: center;
+}
+
+/* パレットの線ツール（選択中） */
+.rsd-palette-tool.rsd-active {
+    border-color: var(--rsd-accent);
+    box-shadow: 0 0 0 1px var(--rsd-accent);
+    background: color-mix(in srgb, var(--rsd-accent) 8%, var(--rsd-bg));
+}
+
+/* パレットD&Dのゴースト */
+.rsd-ghost {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.85;
+    filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.25));
+}
+.rsd-ghost svg { overflow: visible; }
+
+/* ================================================================ コンテキストメニュー */
+
+.rsd-menu {
+    position: fixed;
+    z-index: 10000;
+    min-width: 176px;
+    padding: 5px;
+    background: var(--rsd-node-fill);
+    border: 1px solid var(--rsd-node-stroke);
+    border-radius: 12px;
+    box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.3), 0 2px 6px rgba(15, 23, 42, 0.06);
+    font-family: var(--rsd-font);
+    animation: rsd-menu-in 0.12s ease both;
+}
+
+.rsd-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    font: inherit;
+    font-size: 13px;
+    color: var(--rsd-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.rsd-menu-item:hover:not(:disabled),
+.rsd-menu-item:focus-visible { background: var(--rsd-subtle); outline: none; }
+
+.rsd-menu-item:disabled {
+    color: var(--rsd-muted);
+    opacity: 0.55;
+    cursor: default;
+}
+
+.rsd-menu-shortcut {
+    font-size: 11px;
+    color: var(--rsd-muted);
+}
+
+.rsd-menu-sep {
+    height: 1px;
+    margin: 5px 6px;
+    background: var(--rsd-node-stroke);
+    opacity: 0.7;
+}
+
+/* ================================================================ スタイルバー */
+
+.rsd-stylebar {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--rsd-node-fill);
+    border: 1px solid var(--rsd-node-stroke);
+    border-radius: 12px;
+    box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.25), 0 2px 6px rgba(15, 23, 42, 0.05);
+    padding: 6px 12px;
+    z-index: 20;
+    font-size: 12px;
+    color: var(--rsd-muted);
+}
+/* hidden 属性を display:flex が打ち消さないようにする（未選択時は出さない） */
+.rsd-stylebar[hidden] { display: none; }
+.rsd-stylebar-field { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.rsd-stylebar-field input[type="color"] {
+    width: 26px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--rsd-node-stroke);
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+}
+.rsd-stylebar-field input[type="range"] { width: 70px; accent-color: var(--rsd-accent); }
+.rsd-stylebar-field input[type="checkbox"] { accent-color: var(--rsd-accent); }
+.rsd-stylebar-field select {
+    font: inherit;
+    color: var(--rsd-text);
+    background: var(--rsd-node-fill);
+    border: 1px solid var(--rsd-node-stroke);
+    border-radius: 6px;
+    padding: 1px 4px;
+}
+.rsd-stylebar-btn {
+    border: 1px solid var(--rsd-node-stroke);
+    background: var(--rsd-node-fill);
+    color: var(--rsd-text);
+    border-radius: 7px;
+    padding: 3px 9px;
+    font: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+}
+.rsd-stylebar-btn:hover { background: var(--rsd-subtle); }
+
+/* ================================================================ 表示コントロール（options.controls） */
+
+.rsd-controls {
+    position: absolute;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    padding: 3px;
+    background: var(--rsd-node-fill);
+    border: 1px solid var(--rsd-node-stroke);
+    border-radius: 12px;
+    box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.28), 0 2px 5px rgba(15, 23, 42, 0.05);
+}
+.rsd-controls { transition: right 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.rsd-controls--bottom-right { right: 12px; bottom: 12px; }
+.rsd-controls--bottom-left { left: 12px; bottom: 12px; }
+.rsd-controls--top-right { right: 12px; top: 12px; }
+.rsd-controls--top-left { left: 12px; top: 12px; }
+/* ドロワーが開いている間は、右側のコントロールをパネルの左へ寄せる（隠れて押せなくなるのを防ぐ） */
+.rsd-drawer-open .rsd-controls--bottom-right,
+.rsd-drawer-open .rsd-controls--top-right { right: calc(var(--rsd-drawer-size, 340px) + 12px); }
+.rsd-controls-btn {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    min-width: 0;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    box-shadow: none;
+    color: var(--rsd-muted);
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+.rsd-controls-btn:hover { background: var(--rsd-subtle); color: var(--rsd-text); }
+.rsd-controls-btn:focus-visible { outline: 2px solid var(--rsd-accent); outline-offset: -2px; }
+
+/* ================================================================ ラベルエディタ */
+
+.rsd-label-editor {
+    position: absolute;
+    z-index: 30;
+    box-sizing: border-box;
+    border: 1.5px solid var(--rsd-selection);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.4;
+    resize: none;
+    color: var(--rsd-text);
+    background: var(--rsd-node-fill);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--rsd-selection) 18%, transparent), 0 10px 24px -8px rgba(15, 23, 42, 0.25);
+    text-align: center;
+    outline: none;
+}
+
+/* ================================================================ 詳細パネル（モーダル / ドロワー）
+   アイテムをクリックしたときに開く。見た目は次の変数とクラスで変更できる:
+     --rsd-detail-bg / -text / -muted / -border / -accent / -accent-text / -radius / -width / -backdrop / -shadow
+   利用側の要素（detail.render / header / body / footer）は .rsd-detail-custom の中に入る。 */
+
+.rsd-detail {
+    font-family: var(--rsd-font, system-ui, sans-serif);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+}
+.rsd-detail *, .rsd-detail *::before, .rsd-detail *::after { box-sizing: border-box; }
+/* 埋め込み先ページの a / button / img への指定に引きずられないよう、既定の部品は明示的に整える */
+.rsd-detail-close, .rsd-detail-link, .rsd-detail-field-link {
+    margin: 0;
+    font-family: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+    text-shadow: none;
+    box-shadow: none;
+}
+.rsd-detail-avatar-img, .rsd-detail-cover-img { max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; }
+
+/* ---- モーダル */
+.rsd-detail--modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.rsd-detail-backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--rsd-detail-backdrop, rgba(15, 23, 42, 0.48));
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    animation: rsd-fade-in 0.18s ease both;
+}
+
+.rsd-detail-panel {
+    /* 内部用の値（利用側は --rsd-detail-* を指定する） */
+    --_bg: var(--rsd-detail-bg, var(--rsd-node-fill, #ffffff));
+    --_text: var(--rsd-detail-text, var(--rsd-text, #1e293b));
+    --_muted: var(--rsd-detail-muted, var(--rsd-muted, #64748b));
+    --_border: var(--rsd-detail-border, var(--rsd-node-stroke, #e2e8f0));
+    --_subtle: var(--rsd-subtle, #f1f5f9);
+    --_accent: var(--rsd-detail-accent, var(--rsd-node-accent, var(--rsd-accent, #4f46e5)));
+    --_accent-text: var(--rsd-detail-accent-text, var(--rsd-node-accent-text, #ffffff));
+    /* 文字として使うアクセント色（地の文字色へ寄せて、明るいテーマでも暗いテーマでも読めるようにする） */
+    --_accent-ink: color-mix(in srgb, var(--_accent) 62%, var(--_text));
+    --_radius: var(--rsd-detail-radius, 18px);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(var(--rsd-detail-width, 420px), 100%);
+    max-height: min(760px, 100%);
+    background: var(--_bg);
+    color: var(--_text);
+    border-radius: var(--_radius);
+    box-shadow: var(--rsd-detail-shadow, 0 28px 70px -16px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(15, 23, 42, 0.06));
+    overflow: hidden;
+    outline: none;
+    animation: rsd-pop-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.12) both;
+}
+
+.rsd-detail-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* 閉じるボタン（右上） */
+.rsd-detail-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    min-width: 0;
+    height: 32px;
+    padding: 0;
+    line-height: 1;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--_text) 8%, transparent);
+    color: var(--_muted);
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+.rsd-detail-close:hover { background: color-mix(in srgb, var(--_text) 15%, transparent); color: var(--_text); }
+.rsd-detail-close:active { transform: scale(0.94); }
+.rsd-detail-close:focus-visible { outline: 2px solid var(--_accent); outline-offset: 2px; }
+/* 色つきの帯の上では白いボタンにする */
+.rsd-detail-panel--cover .rsd-detail-close { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
+.rsd-detail-panel--cover .rsd-detail-close:hover { background: rgba(255, 255, 255, 0.38); color: #ffffff; }
+
+/* ---- ヘッダ（帯＋アバター＋名前） */
+.rsd-detail-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 24px 4px;
+    text-align: center;
+}
+
+.rsd-detail-cover {
+    position: relative;
+    align-self: stretch;
+    height: 92px;
+    margin: 0 -24px;
+    background: var(--_accent);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--_accent) 86%, #ffffff),
+        color-mix(in srgb, var(--_accent) 78%, #0f172a));
+    overflow: hidden;
+}
+/* 帯の装飾（淡い円） */
+.rsd-detail-cover::before,
+.rsd-detail-cover::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+}
+.rsd-detail-cover::before { width: 180px; height: 180px; right: -40px; top: -100px; }
+.rsd-detail-cover::after { width: 120px; height: 120px; left: 18%; bottom: -84px; background: rgba(255, 255, 255, 0.1); }
+.rsd-detail-cover--image { height: 148px; }
+.rsd-detail-cover--image::before, .rsd-detail-cover--image::after { display: none; }
+.rsd-detail-cover-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.rsd-detail-avatar {
+    position: relative;
+    flex: none;
+    width: 88px;
+    height: 88px;
+    margin-top: -44px;
+    border-radius: 50%;
+    border: 4px solid var(--_bg);
+    background: var(--_bg);
+    box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.35);
+    overflow: hidden;
+}
+.rsd-detail-avatar-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+.rsd-detail-avatar-icon { font-size: 38px; }
+.rsd-detail-avatar-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.rsd-detail-heading { width: 100%; padding: 12px 0 12px; }
+.rsd-detail-name {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    overflow-wrap: anywhere;
+}
+.rsd-detail-title { margin: 3px 0 0; font-size: 13.5px; color: var(--_muted); overflow-wrap: anywhere; }
+
+.rsd-detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 12px 0 0;
+}
+.rsd-detail-tag {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--_accent-ink);
+    background: color-mix(in srgb, var(--_accent) 14%, transparent);
+}
+
+/* 写真もアイコンも無い項目（工程・設備など）は、細い帯＋左寄せの見出し */
+.rsd-detail-header--plain { align-items: stretch; text-align: left; }
+.rsd-detail-header--plain .rsd-detail-cover { height: 8px; }
+.rsd-detail-header--plain .rsd-detail-cover::before,
+.rsd-detail-header--plain .rsd-detail-cover::after { display: none; }
+.rsd-detail-header--plain .rsd-detail-cover--image { height: 148px; }
+.rsd-detail-header--plain .rsd-detail-heading { padding: 18px 40px 10px 0; }
+.rsd-detail-header--plain .rsd-detail-tags { justify-content: flex-start; }
+
+/* ---- 本文（説明＋項目） */
+.rsd-detail-body { padding: 4px 24px 20px; }
+.rsd-detail-desc {
+    margin: 0 0 14px;
+    font-size: 14px;
+    line-height: 1.75;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.rsd-detail-desc:last-child { margin-bottom: 0; }
+.rsd-detail-html { margin: 0 0 14px; overflow-wrap: anywhere; }
+
+.rsd-detail-fields {
+    margin: 0;
+    border: 1px solid var(--_border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+.rsd-detail-field {
+    display: grid;
+    grid-template-columns: minmax(72px, 30%) 1fr;
+    gap: 12px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+}
+.rsd-detail-field + .rsd-detail-field { border-top: 1px solid var(--_border); }
+.rsd-detail-field-label { color: var(--_muted); font-size: 12.5px; padding-top: 1px; }
+.rsd-detail-field-value { min-width: 0; overflow-wrap: anywhere; }
+.rsd-detail-field-link {
+    color: var(--_accent-ink);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--_accent-ink) 45%, transparent);
+    text-underline-offset: 3px;
+}
+.rsd-detail-field-link:hover { text-decoration-color: currentColor; }
+
+/* ---- フッタ（リンクのボタン） */
+.rsd-detail-footer {
+    /* 中身が長くてスクロールしても、リンクは常に下端に見えるようにする */
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 24px 22px;
+    border-top: 1px solid var(--_border);
+    background: var(--_bg);
+}
+.rsd-detail-link {
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid var(--_border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--_text);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, filter 0.14s ease, transform 0.14s ease;
+}
+.rsd-detail-link:hover { background: var(--_subtle); border-color: color-mix(in srgb, var(--_accent) 45%, var(--_border)); }
+.rsd-detail-link:active { transform: translateY(1px); }
+.rsd-detail-link:focus-visible { outline: 2px solid var(--_accent); outline-offset: 2px; }
+.rsd-detail-link--primary {
+    background: var(--_accent);
+    border-color: var(--_accent);
+    color: var(--_accent-text);
+}
+.rsd-detail-link--primary:hover { background: var(--_accent); border-color: var(--_accent); filter: brightness(1.08); }
+.rsd-detail-link svg { flex: none; opacity: 0.85; }
+
+/* 本文もフッタも無いときの下余白 */
+.rsd-detail-header:last-child { padding-bottom: 16px; }
+
+/* 利用側が作った中身（detail.render）: 余白は利用側に任せる */
+.rsd-detail-content.rsd-detail-custom { padding: 0; }
+
+/* ---- ドロワー（図の右側に出るパネル。図を見ながら次々に切り替えられる） */
+.rsd-detail--drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 25;
+    width: min(var(--rsd-detail-width, 340px), 100%);
+    pointer-events: none;
+}
+.rsd-detail--drawer .rsd-detail-panel {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    border-left: 1px solid var(--_border);
+    box-shadow: var(--rsd-detail-shadow, -18px 0 40px -24px rgba(15, 23, 42, 0.4));
+    pointer-events: auto;
+    animation: rsd-slide-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ---- 閉じるアニメーション */
+.rsd-detail--closing { pointer-events: none; }
+.rsd-detail--closing .rsd-detail-backdrop { animation: rsd-fade-out 0.16s ease both; }
+.rsd-detail--closing.rsd-detail--modal .rsd-detail-panel { animation: rsd-pop-out 0.16s ease both; }
+.rsd-detail--closing.rsd-detail--drawer .rsd-detail-panel { animation: rsd-slide-out 0.16s ease both; }
+
+/* ---- スマホ: 下から出るシート */
+@media (max-width: 520px) {
+    .rsd-detail--modal { align-items: flex-end; padding: 0; }
+    .rsd-detail--modal .rsd-detail-panel {
+        width: 100%;
+        max-height: 88%;
+        border-radius: var(--_radius) var(--_radius) 0 0;
+        animation-name: rsd-sheet-in;
+    }
+    .rsd-detail--closing.rsd-detail--modal .rsd-detail-panel { animation-name: rsd-sheet-out; }
+}
+
+@keyframes rsd-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rsd-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes rsd-pop-in { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes rsd-pop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(6px) scale(0.97); } }
+@keyframes rsd-slide-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes rsd-slide-out { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes rsd-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes rsd-sheet-out { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes rsd-menu-in { from { opacity: 0; transform: translateY(-3px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .rsd-shadow, .rsd-surface, .rsd-palette-item, .rsd-controls,
+    .rsd-detail-backdrop, .rsd-detail-panel, .rsd-detail-link, .rsd-detail-close, .rsd-menu {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* ================================================================ rs-image 編集モーダル（連携） */
+
 .rsd-image-modal {
     position: fixed;
     inset: 0;
@@ -302,6 +790,7 @@
     align-items: center;
     justify-content: center;
     background: rgba(15, 23, 42, 0.55);
+    font-family: var(--rsd-font);
 }
 .rsd-image-modal-panel {
     display: flex;
@@ -310,7 +799,7 @@
     max-height: 92vh;
     overflow: hidden;
     background: #fff;
-    border-radius: 12px;
+    border-radius: 14px;
     box-shadow: 0 24px 70px rgba(15, 23, 42, 0.35);
 }
 .rsd-image-modal-head {
@@ -332,14 +821,14 @@
     padding: 6px 16px;
     font-size: 13px;
     border: 1px solid #cbd5e1;
-    border-radius: 6px;
+    border-radius: 8px;
     background: #fff;
     cursor: pointer;
 }
 .rsd-image-modal-actions button:hover { background: #f1f5f9; }
 .rsd-image-modal-actions .rsd-image-apply {
-    background: var(--rsd-selection, #2563eb);
-    border-color: var(--rsd-selection, #2563eb);
+    background: var(--rsd-selection, #4f46e5);
+    border-color: var(--rsd-selection, #4f46e5);
     color: #fff;
 }
 .rsd-image-modal-actions .rsd-image-apply:hover { filter: brightness(1.05); }

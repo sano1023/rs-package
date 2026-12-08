@@ -49,42 +49,37 @@
 </head>
 <body>
 <header>
-    <h1>rs-diagram<small>家系図の埋め込み例 — 本人固定・写真・クリックでプロフィールへ（<a href="./familytree.html">視点切替デモ →</a>）</small></h1>
+    <h1>rs-diagram<small>家系図の埋め込み例 — 本人固定・写真・クリックで詳細とリンク（<a href="./familytree.html">視点切替デモ →</a> ／ <a href="./cards.html">デザインギャラリー →</a>）</small></h1>
     <span id="status"></span>
 </header>
-<div id="hint">💡 <b>背景をドラッグで移動</b>（panOnDrag）・Ctrl+ホイールでズーム。<b>人物カードをクリックするとその人のページへ飛びます</b>（このデモでは URL を表示するだけ）。視点（本人）は固定です。</div>
+<div id="hint">💡 <b>背景をドラッグで移動</b>（panOnDrag）・Ctrl+ホイールでズーム。<b>人物カードをクリックすると詳細が開き、そこからその人のページへ移動できます</b>（リンク先はサンプルです）。視点（本人）は固定です。</div>
 <main><div id="canvas"></div></main>
 <script type="module">
-import { createRSDiagram, buildFamilyTree, familyPerson, familyUnion } from '../dist/rs-diagram.esm.min.js';
+import { createRSDiagram, buildFamilyTree, familyPerson, familyUnion, sampleAvatar } from '../dist/rs-diagram.esm.min.js';
 
-// ---- 顔写真のダミー（実際は 'https://…/photo.jpg' 等のURLを image に入れるだけ）
-const avatar = (initial, bg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72">`
-    + `<rect width="72" height="72" fill="${bg}"/>`
-    + `<circle cx="36" cy="27" r="13" fill="#ffffff" opacity=".9"/>`
-    + `<path d="M12 66c3-15 13-21 24-21s21 6 24 21z" fill="#ffffff" opacity=".9"/>`
-    + `<text x="36" y="68" font-size="13" text-anchor="middle" fill="#0009" font-family="sans-serif">${initial}</text>`
-    + `</svg>`,
-);
-
-// ---- 人物データ: image（写真URL）と url（クリック先）を足すだけ
+// ---- 人物データ: image（写真のURL）と url（リンク先）を足すだけで、カードに写真が出て、詳細にリンクが付く。
+//      ここでは写真の代わりにサンプル用のイラスト（sampleAvatar）を使っている。実際は 'https://…/photo.jpg' などを入れる
 const people = [
-    { id: 'gf', name: '山田 清', sex: 'M', born: 1902, died: 1978, image: avatar('清', '#94a3b8'), url: 'https://example.com/p/kiyoshi' },
-    { id: 'gm', name: '松', sex: 'F', born: 1908, died: 1990, image: avatar('松', '#f9a8d4'), url: 'https://example.com/p/matsu' },
-    { id: 'father', name: '山田 昭夫', sex: 'M', born: 1930, died: 2001, father: 'gf', mother: 'gm', spouse: 'mother', image: avatar('昭', '#60a5fa'), url: 'https://example.com/p/akio' },
-    { id: 'mother', name: '良子', sex: 'F', born: 1935, image: avatar('良', '#f472b6'), url: 'https://example.com/p/yoshiko' },
-    { id: 'sis', name: '和子', sex: 'F', born: 1953, father: 'father', mother: 'mother', spouse: 'sish', image: avatar('和', '#fb7185'), url: 'https://example.com/p/kazuko' },
-    { id: 'sish', name: '高橋 実', sex: 'M', born: 1950, image: avatar('実', '#38bdf8'), url: 'https://example.com/p/minoru' },
-    { id: 'me', name: '山田 健一', sex: 'M', born: 1955, father: 'father', mother: 'mother', spouse: 'wife', image: avatar('健', '#3b82f6'), url: 'https://example.com/p/kenichi' },
-    { id: 'wife', name: '恵子', sex: 'F', born: 1958, image: avatar('恵', '#ec4899'), url: 'https://example.com/p/keiko' },
-    { id: 'son1', name: '山田 太一', sex: 'M', born: 1980, father: 'me', mother: 'wife', spouse: 'son1w', image: avatar('太', '#2dd4bf'), url: 'https://example.com/p/taichi' },
-    { id: 'son1w', name: '沙織', sex: 'F', born: 1982, image: avatar('沙', '#fbbf24'), url: 'https://example.com/p/saori' },
-    { id: 'dau', name: '直美', sex: 'F', born: 1983, father: 'me', mother: 'wife', image: avatar('直', '#a78bfa'), url: 'https://example.com/p/naomi' },
-    { id: 'gs1', name: '山田 悠斗', sex: 'M', born: 2008, father: 'son1', mother: 'son1w', image: avatar('悠', '#34d399'), url: 'https://example.com/p/yuto' },
-    { id: 'gd1', name: '結衣', sex: 'F', born: 2011, father: 'son1', mother: 'son1w', image: avatar('結', '#f0abfc'), url: 'https://example.com/p/yui' },
-];
+    { id: 'gf', name: '山田 清', sex: 'M', born: 1902, died: 1978, url: 'https://example.com/p/kiyoshi', note: '山田家の初代。呉服店を開いた。' },
+    { id: 'gm', name: '松', sex: 'F', born: 1908, died: 1990, url: 'https://example.com/p/matsu' },
+    { id: 'father', name: '山田 昭夫', sex: 'M', born: 1930, died: 2001, father: 'gf', mother: 'gm', spouse: 'mother', url: 'https://example.com/p/akio', note: '店を継ぎ、二代目として事業を広げた。' },
+    { id: 'mother', name: '良子', sex: 'F', born: 1935, url: 'https://example.com/p/yoshiko' },
+    { id: 'sis', name: '和子', sex: 'F', born: 1953, father: 'father', mother: 'mother', spouse: 'sish', url: 'https://example.com/p/kazuko' },
+    { id: 'sish', name: '高橋 実', sex: 'M', born: 1950, url: 'https://example.com/p/minoru' },
+    { id: 'me', name: '山田 健一', sex: 'M', born: 1955, father: 'father', mother: 'mother', spouse: 'wife', url: 'https://example.com/p/kenichi', note: 'この家系図の本人（視点）。' },
+    { id: 'wife', name: '恵子', sex: 'F', born: 1958, url: 'https://example.com/p/keiko' },
+    { id: 'son1', name: '山田 太一', sex: 'M', born: 1980, father: 'me', mother: 'wife', spouse: 'son1w', url: 'https://example.com/p/taichi' },
+    { id: 'son1w', name: '沙織', sex: 'F', born: 1982, url: 'https://example.com/p/saori' },
+    { id: 'dau', name: '直美', sex: 'F', born: 1983, father: 'me', mother: 'wife', url: 'https://example.com/p/naomi' },
+    { id: 'gs1', name: '山田 悠斗', sex: 'M', born: 2008, father: 'son1', mother: 'son1w', url: 'https://example.com/p/yuto' },
+    { id: 'gd1', name: '結衣', sex: 'F', born: 2011, father: 'son1', mother: 'son1w', url: 'https://example.com/p/yui' },
+].map(({ note, ...p }) => ({
+    ...p,
+    image: sampleAvatar(p.name, { sex: p.sex, gray: p.born < 1940 }),
+    description: note,          // 詳細パネルの説明文になる
+}));
 
-// ---- 本人（ego）は固定。クリックでは組み替えず、url へ飛ばす
+// ---- 本人（ego）は固定。クリックでは組み替えず、詳細（モーダル）を開く
 const built = buildFamilyTree({ people, ego: 'me' });
 const diagram = createRSDiagram('#canvas', {
     nodes: built.nodes,
@@ -92,17 +87,19 @@ const diagram = createRSDiagram('#canvas', {
     nodeTypes: [familyPerson, familyUnion],
     readOnly: true,
     panOnDrag: true,            // 背景ドラッグでカメラ移動（スペース不要）
+    controls: true,             // 拡大・縮小・全体表示のボタン
     grid: { show: false, snap: false },
     contextMenu: false,
+    // クリックで詳細を開く。url は「プロフィールを開く」ボタンになる（labels.open で文言を変えられる）
+    detail: { labels: { open: 'プロフィールを開く', close: '閉じる' } },
     ariaLabel: '家系図',
 });
-diagram.zoomToFit({ padding: 30 });
+diagram.zoomToFit({ padding: 30, maxScale: 1 });
 
-diagram.on('nodeClick', (e) => {
-    if (e.node.type !== 'family-person' || !e.node.url) return;
-    // 実サイトでは: window.open(e.node.url, '_blank') や location.href = e.node.url
-    document.getElementById('status').textContent = `→ ${e.node.name}: ${e.node.url}`;
-});
+const status = document.getElementById('status');
+diagram.on('detailOpen', (e) => { status.textContent = `表示中: ${e.node.name}`; });
+diagram.on('detailClose', () => { status.textContent = ''; });
+// 詳細を使わず直接リンク先へ飛ばしたい場合は、detail を外して nodeClick で location.href = e.node.url とする
 
 window.__diagram = diagram;   // 検証用
 </script>

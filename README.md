@@ -71,7 +71,7 @@ import '@sano1023/rs-editor/rs-editor.css';
 | [@sano1023/rs-chart](./rs-chart/) | 0.5.0 | ✅ | 要 | 依存ゼロのSVG/Canvasチャートライブラリ |
 | [@sano1023/rs-cmdk](./rs-cmdk/) | 0.1.0 | — | 要 | 依存ゼロのコマンドパレット |
 | [@sano1023/rs-datepicker](./rs-datepicker/) | 0.4.0 | ✅ | 要 | 日本語ファースト・依存ゼロの日付ピッカー |
-| [@sano1023/rs-diagram](./rs-diagram/) | 0.6.0 | ✅ | 要 | 依存ゼロのSVG作図・ダイアグラムライブラリ |
+| [@sano1023/rs-diagram](./rs-diagram/) | 0.7.0 | ✅ | 要 | 依存ゼロのSVG作図・ダイアグラムライブラリ |
 | [@sano1023/rs-editor](./rs-editor/) | 0.11.1 | ✅ | 要 | プラグインアーキテクチャを持つ、依存ゼロのWYSIWYGエディタライブラリ |
 | [@sano1023/rs-form](./rs-form/) | 0.5.0 | ✅ | 要 | 依存ゼロのスキーマ駆動フォームビルダー |
 | [@sano1023/rs-gantt](./rs-gantt/) | 0.5.0 | ✅ | 要 | 依存ゼロの対話型プロジェクトガントチャート |
